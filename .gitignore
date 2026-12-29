@@ -1,0 +1,3 @@
+.DS_Store
+node_modules/
+card_db/custom-decks.json

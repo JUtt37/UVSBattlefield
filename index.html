@@ -1,2517 +1,407 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UVS Battlefield - Authentic Board Layout</title>
-    <link rel="stylesheet" href="src/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UVS Battlefield — Digital UniVersus Arena</title>
+  <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-    <div class="game-container">
-        <div class="game-header">
-            <h1>UVS Battlefield - Authentic Board Layout</h1>
-            <div class="game-controls">
-                <button onclick="startGame()">Start Game</button>
-                <button onclick="drawCards()">Draw Cards</button>
-                <button onclick="mulligan()" id="mulligan-btn" style="display: none;">Mulligan</button>
-                <button onclick="keepHand()" id="keep-hand-btn" style="display: none;">Keep Hand</button>
-                <button onclick="nextPhase()">Next Phase</button>
-                <button onclick="endTurn()">End Turn</button>
-                <button onclick="resetGame()">Reset Game</button>
-                <div class="attack-sequence-controls" style="display: none;">
-                    <button onclick="passEnhance()">Pass Enhance</button>
-                <button onclick="passBlock()">Pass Block</button>
-                </div>
-                <div class="ability-controls" style="display: none;">
-                    <button onclick="checkEnhanceAbilities()">Check Enhances</button>
-                    <button onclick="passAbility()">Pass Ability</button>
-                </div>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">⚔️</span>
+        <div>
+          <h1>UVS Battlefield</h1>
+          <span class="brand-sub" id="mode-badge">Lobby</span>
+        </div>
+      </div>
+
+      <div class="phase-strip">
+        <div class="phase-pill"><span>Turn</span><strong id="top-turn">—</strong></div>
+        <div class="phase-pill"><span>Phase</span><strong id="top-phase">Lobby</strong></div>
+        <div class="phase-pill"><span>Step</span><strong id="top-step">Setup</strong></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="btn-deckbuilder">🃏 Deckbuilder</button>
+        <button class="btn btn-secondary" id="btn-lobby">🏠 Lobby / Mode</button>
+        <button class="btn btn-ghost" id="btn-restart" title="Restart current match">↻ Rematch</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="workspace">
+      <!-- BATTLEFIELD COLUMN -->
+      <main class="battlefield">
+        <!-- OPPONENT HALF -->
+        <section class="player-zone opponent-zone" id="opp-area">
+          <div class="player-bar">
+            <div class="player-identity">
+              <strong id="opp-name">Opponent</strong>
+              <span class="deck-tag" id="opp-deck-label">—</span>
+              <span class="mini-pill" id="opp-hand-pill">Hand: <b id="opp-hand-count">0</b></span>
             </div>
-        </div>
-        
-        <div class="game-info">
-            <div>Turn: <span id="turn">1</span></div>
-            <div>Phase: <span id="phase">Start</span></div>
-            <div>Active Player: <span id="active-player">1</span></div>
-            <div>Step: <span id="step">Ready</span></div>
-        </div>
-        
-        <div class="ability-display" id="ability-display" style="display: none;">
-            <h3>Available Abilities</h3>
-            <div id="ability-list"></div>
-        </div>
-        
-        <div class="game-board">
-            <!-- Player 1 -->
-            <div class="player-area" id="player1">
-                <div class="health-tracker">
-                    <span>Player 1 Health:</span>
-                    <div class="health-numbers">
-                        <div class="health-number" data-health="20">20</div>
-                        <div class="health-number" data-health="19">19</div>
-                        <div class="health-number" data-health="18">18</div>
-                        <div class="health-number" data-health="17">17</div>
-                        <div class="health-number" data-health="16">16</div>
-                        <div class="health-number" data-health="15">15</div>
-                        <div class="health-number" data-health="14">14</div>
-                        <div class="health-number" data-health="13">13</div>
-                        <div class="health-number" data-health="12">12</div>
-                        <div class="health-number" data-health="11">11</div>
-                        <div class="health-number" data-health="10">10</div>
-                        <div class="health-number" data-health="9">9</div>
-                        <div class="health-number" data-health="8">8</div>
-                        <div class="health-number" data-health="7">7</div>
-                        <div class="health-number" data-health="6">6</div>
-                        <div class="health-number" data-health="5">5</div>
-                        <div class="health-number" data-health="4">4</div>
-                        <div class="health-number" data-health="3">3</div>
-                        <div class="health-number" data-health="2">2</div>
-                        <div class="health-number" data-health="1">1</div>
-                        <div class="health-number" data-health="0">0</div>
-                    </div>
-                </div>
-                
-                <div class="uvs-board">
-                    <div class="zone deck-zone">
-                        <div class="zone-label">Deck</div>
-                        <div class="zone-count" id="p1-deck-count">60</div>
-                        <div id="p1-deck"></div>
-                    </div>
-                    
-                    <div class="cardpool-container">
-                        <div class="zone-label">Card Pool</div>
-                        <div class="zone-count" id="p1-pool-count">0</div>
-                        <div id="p1-cardpool" class="cardpool-zone"></div>
-                    </div>
-                    
-                    <div class="zone staging-zone">
-                        <div class="zone-label">Stage</div>
-                        <div class="zone-count" id="p1-stage-count">0</div>
-                        <div id="p1-staging"></div>
-                    </div>
-                    
-                    <div class="zone assets-zone">
-                        <div class="zone-label">Assets</div>
-                        <div class="zone-count" id="p1-assets-count">0</div>
-                        <div id="p1-assets"></div>
-                    </div>
-                    
-                    <div class="zone discard-zone">
-                        <div class="zone-label">Discard</div>
-                        <div class="zone-count" id="p1-discard-count">0</div>
-                        <div id="p1-discard"></div>
-                    </div>
-                    
-                    <div class="zone character-zone">
-                        <div class="zone-label">Character</div>
-                        <div class="zone-count" id="p1-character-count">0</div>
-                        <div id="p1-character"></div>
-                    </div>
-                    
-                    <div class="zone momentum-zone">
-                        <div class="zone-label">Momentum</div>
-                        <div class="zone-count" id="p1-momentum-count">0</div>
-                        <div id="p1-momentum"></div>
-                    </div>
-                    
-                    <div class="zone removed-zone">
-                        <div class="zone-label">Removed</div>
-                        <div class="zone-count" id="p1-removed-count">0</div>
-                        <div id="p1-removed"></div>
-                    </div>
-                    
-                    <div class="foundations-container">
-                        <div class="zone-label">Foundations</div>
-                        <div class="zone-count" id="p1-foundations-count">0</div>
-                        <div id="p1-foundations" class="foundations-zone"></div>
-                    </div>
-                    
-                    <div class="zone rfg-zone">
-                        <div class="zone-label">RFG</div>
-                        <div class="zone-count" id="p1-rfg-count">0</div>
-                        <div id="p1-rfg"></div>
-                    </div>
-                </div>
+            <div class="opp-hand-fan" id="opp-hand"></div>
+            <div class="hp-box">
+              <div class="hp-bar-track"><div class="hp-bar-fill opp-fill" id="opp-hp-bar" style="width:100%"></div></div>
+              <span class="hp-text" id="opp-hp-text">25 / 25</span>
             </div>
-            
-            <!-- Player 2 -->
-            <div class="player-area" id="player2">
-                <div class="health-tracker">
-                    <span>Player 2 Health:</span>
-                    <div class="health-numbers">
-                        <div class="health-number" data-health="20">20</div>
-                        <div class="health-number" data-health="19">19</div>
-                        <div class="health-number" data-health="18">18</div>
-                        <div class="health-number" data-health="17">17</div>
-                        <div class="health-number" data-health="16">16</div>
-                        <div class="health-number" data-health="15">15</div>
-                        <div class="health-number" data-health="14">14</div>
-                        <div class="health-number" data-health="13">13</div>
-                        <div class="health-number" data-health="12">12</div>
-                        <div class="health-number" data-health="11">11</div>
-                        <div class="health-number" data-health="10">10</div>
-                        <div class="health-number" data-health="9">9</div>
-                        <div class="health-number" data-health="8">8</div>
-                        <div class="health-number" data-health="7">7</div>
-                        <div class="health-number" data-health="6">6</div>
-                        <div class="health-number" data-health="5">5</div>
-                        <div class="health-number" data-health="4">4</div>
-                        <div class="health-number" data-health="3">3</div>
-                        <div class="health-number" data-health="2">2</div>
-                        <div class="health-number" data-health="1">1</div>
-                        <div class="health-number" data-health="0">0</div>
-                    </div>
-                </div>
-                
-                <div class="uvs-board">
-                    <div class="zone deck-zone">
-                        <div class="zone-label">Deck</div>
-                        <div class="zone-count" id="p2-deck-count">60</div>
-                        <div id="p2-deck"></div>
-                    </div>
-                    
-                    <div class="cardpool-container">
-                        <div class="zone-label">Card Pool</div>
-                        <div class="zone-count" id="p2-pool-count">0</div>
-                        <div id="p2-cardpool" class="cardpool-zone"></div>
-                    </div>
-                    
-                    <div class="zone staging-zone">
-                        <div class="zone-label">Stage</div>
-                        <div class="zone-count" id="p2-stage-count">0</div>
-                        <div id="p2-staging"></div>
-                    </div>
-                    
-                    <div class="zone assets-zone">
-                        <div class="zone-label">Assets</div>
-                        <div class="zone-count" id="p2-assets-count">0</div>
-                        <div id="p2-assets"></div>
-                    </div>
-                    
-                    <div class="zone discard-zone">
-                        <div class="zone-label">Discard</div>
-                        <div class="zone-count" id="p2-discard-count">0</div>
-                        <div id="p2-discard"></div>
-                    </div>
-                    
-                    <div class="zone character-zone">
-                        <div class="zone-label">Character</div>
-                        <div class="zone-count" id="p2-character-count">0</div>
-                        <div id="p2-character"></div>
-                    </div>
-                    
-                    <div class="zone momentum-zone">
-                        <div class="zone-label">Momentum</div>
-                        <div class="zone-count" id="p2-momentum-count">0</div>
-                        <div id="p2-momentum"></div>
-                    </div>
-                    
-                    <div class="zone removed-zone">
-                        <div class="zone-label">Removed</div>
-                        <div class="zone-count" id="p2-removed-count">0</div>
-                        <div id="p2-removed"></div>
-                    </div>
-                    
-                    <div class="foundations-container">
-                        <div class="zone-label">Foundations</div>
-                        <div class="zone-count" id="p2-foundations-count">0</div>
-                        <div id="p2-foundations" class="foundations-zone"></div>
-                    </div>
-                    
-                    <div class="zone rfg-zone">
-                        <div class="zone-label">RFG</div>
-                        <div class="zone-count" id="p2-rfg-count">0</div>
-                        <div id="p2-rfg"></div>
-                    </div>
-                </div>
+          </div>
+
+          <div class="board-grid opponent-grid">
+            <!-- Opponent Stage Row (Foundations + Assets + Character + Piles) -->
+            <div class="board-side-piles">
+              <div class="pile-box" data-zone="opp-deck" title="Opponent Deck">
+                <div class="pile-label">Deck</div>
+                <div class="pile-count" id="opp-deck-count">0</div>
+              </div>
+              <div class="pile-box clickable" id="opp-discard-box" title="View Opponent Discard">
+                <div class="pile-label">Discard</div>
+                <div class="pile-count" id="opp-discard-count">0</div>
+              </div>
+              <div class="pile-box" title="Opponent Momentum">
+                <div class="pile-label">Momentum</div>
+                <div class="pile-count" id="opp-momentum-count">0</div>
+              </div>
+              <div class="pile-box" title="Removed From Game">
+                <div class="pile-label">Removed</div>
+                <div class="pile-count" id="opp-removed-count">0</div>
+              </div>
             </div>
-        </div>
-        
-        <!-- Hand Area -->
-        <div class="hand-area">
-            <h3 id="hand-label">Your Hand</h3>
-            <div id="hand-cards" class="hand-cards">
-                <div style="color: #666;">Click "Start Game" then "Draw Cards" to see your hand</div>
+
+            <div class="board-main-lanes">
+              <div class="stage-row">
+                <div class="char-slot" id="opp-character"></div>
+                <div class="foundations-lane">
+                  <div class="lane-title">Foundations &amp; Assets</div>
+                  <div class="foundations-grid" id="opp-foundations"></div>
+                </div>
+              </div>
+              <div class="cardpool-lane">
+                <div class="lane-title">Opponent Card Pool</div>
+                <div class="cardpool-row" id="opp-cardpool"></div>
+              </div>
             </div>
-        </div>
+          </div>
+        </section>
+
+        <!-- CENTER CLASH / PRIORITY BAR -->
+        <section class="clash-bar">
+          <div class="clash-left">
+            <div class="priority-banner" id="priority-banner">Choose a mode in the Lobby to begin.</div>
+            <div class="attack-banner hidden" id="attack-banner"></div>
+          </div>
+          <div class="clash-center">
+            <div class="check-pill hidden" id="check-pill"></div>
+          </div>
+          <div class="clash-actions" id="action-buttons"></div>
+        </section>
+
+        <!-- SELF HALF -->
+        <section class="player-zone self-zone" id="self-area">
+          <div class="board-grid self-grid">
+            <div class="board-side-piles">
+              <div class="pile-box" title="Your Deck">
+                <div class="pile-label">Deck</div>
+                <div class="pile-count" id="self-deck-count">0</div>
+              </div>
+              <div class="pile-box clickable" id="self-discard-box" title="View Your Discard">
+                <div class="pile-label">Discard</div>
+                <div class="pile-count" id="self-discard-count">0</div>
+              </div>
+              <div class="pile-box clickable" id="self-momentum-box" title="View Your Momentum">
+                <div class="pile-label">Momentum</div>
+                <div class="pile-count" id="self-momentum-count">0</div>
+              </div>
+              <div class="pile-box" title="Removed From Game">
+                <div class="pile-label">Removed</div>
+                <div class="pile-count" id="self-removed-count">0</div>
+              </div>
+            </div>
+
+            <div class="board-main-lanes">
+              <div class="cardpool-lane">
+                <div class="lane-title">Your Card Pool <span class="lane-hint" id="self-pool-hint">(Progressive Difficulty +0)</span></div>
+                <div class="cardpool-row" id="self-cardpool"></div>
+              </div>
+              <div class="stage-row">
+                <div class="char-slot" id="self-character"></div>
+                <div class="foundations-lane">
+                  <div class="lane-title">Your Stage — Foundations &amp; Assets <span class="lane-hint" id="self-ready-hint"></span></div>
+                  <div class="foundations-grid" id="self-foundations"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-bar self-bar">
+            <div class="player-identity">
+              <strong id="self-name">Player 1</strong>
+              <span class="deck-tag" id="self-deck-label">—</span>
+              <span class="mini-pill" id="self-hand-pill">Hand: <b id="self-hand-count">0</b></span>
+            </div>
+            <div class="hp-box">
+              <div class="hp-bar-track"><div class="hp-bar-fill self-fill" id="self-hp-bar" style="width:100%"></div></div>
+              <span class="hp-text" id="self-hp-text">25 / 25</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- HAND DOCK -->
+        <section class="hand-dock">
+          <div class="hand-dock-header">
+            <span id="hand-header-label">Your Hand</span>
+            <span class="hand-tip">Click a card to play or block · Hover or right-click any card to inspect</span>
+          </div>
+          <div class="hand-cards-row" id="self-hand"></div>
+        </section>
+      </main>
+
+      <!-- RIGHT TACTICAL SIDEBAR -->
+      <aside class="sidebar">
+        <section class="sidebar-card inspector-panel">
+          <div class="panel-header">Card Inspector</div>
+          <div class="inspector-body" id="inspector-body">
+            <div class="inspector-empty">Hover over or right-click any card on the board to view full stats, keywords, and abilities.</div>
+          </div>
+        </section>
+
+        <section class="sidebar-card abilities-panel hidden" id="abilities-panel">
+          <div class="panel-header">
+            <span>Available Abilities</span>
+            <span class="badge-amber" id="abilities-count">0</span>
+          </div>
+          <div class="abilities-list" id="abilities-list"></div>
+        </section>
+
+        <section class="sidebar-card log-panel">
+          <div class="panel-header">Battle Log</div>
+          <div class="battle-log" id="battle-log"></div>
+        </section>
+      </aside>
     </div>
+  </div>
 
-    <!-- Card Preview Overlay -->
-    <div class="card-preview-overlay" id="card-preview-overlay">
-        <button class="card-preview-close" onclick="closeCardPreview()">×</button>
-        <img class="card-preview-image" id="card-preview-image" src="" alt="Card Preview">
+  <!-- LOBBY / MODE SELECTION MODAL -->
+  <div class="modal-backdrop" id="lobby-modal">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2>⚔️ UVS Battlefield</h2>
+          <p class="modal-sub">Choose how you want to play with friends or practice solo.</p>
+        </div>
+        <button class="modal-close hidden" id="lobby-close-btn">✕</button>
+      </div>
+
+      <div class="tab-bar" id="lobby-tabs">
+        <button class="tab-btn active" data-tab="solo">🤖 Solo vs. AI</button>
+        <button class="tab-btn" data-tab="hotseat">👥 Local Hotseat (2P)</button>
+        <button class="tab-btn" data-tab="lan">🌐 LAN Multiplayer (Wi-Fi)</button>
+      </div>
+
+      <!-- TAB: SOLO VS AI -->
+      <div class="tab-panel" id="tab-solo">
+        <div class="form-grid">
+          <label class="field">
+            <span>Your Name</span>
+            <input type="text" id="solo-p1-name" value="Player 1" maxlength="24">
+          </label>
+          <label class="field">
+            <span>Your Deck</span>
+            <select id="solo-p1-deck"></select>
+          </label>
+          <label class="field">
+            <span>AI Opponent Deck</span>
+            <select id="solo-ai-deck"></select>
+          </label>
+        </div>
+        <div class="deck-preview-strip" id="solo-deck-preview"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="lobby-open-deckbuilder-1">🃏 Open Deckbuilder</button>
+          <button class="btn btn-primary btn-lg" id="btn-start-solo">Start Solo Match</button>
+        </div>
+      </div>
+
+      <!-- TAB: LOCAL HOTSEAT -->
+      <div class="tab-panel hidden" id="tab-hotseat">
+        <div class="form-grid">
+          <label class="field">
+            <span>Player 1 Name</span>
+            <input type="text" id="hs-p1-name" value="Player 1" maxlength="24">
+          </label>
+          <label class="field">
+            <span>Player 1 Deck</span>
+            <select id="hs-p1-deck"></select>
+          </label>
+          <label class="field">
+            <span>Player 2 Name</span>
+            <input type="text" id="hs-p2-name" value="Player 2" maxlength="24">
+          </label>
+          <label class="field">
+            <span>Player 2 Deck</span>
+            <select id="hs-p2-deck"></select>
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="hs-privacy-curtain" checked>
+          <span>Use hand-hide privacy curtain when passing the screen between players</span>
+        </label>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="lobby-open-deckbuilder-2">🃏 Open Deckbuilder</button>
+          <button class="btn btn-primary btn-lg" id="btn-start-hotseat">Start Hotseat Match</button>
+        </div>
+      </div>
+
+      <!-- TAB: LAN MULTIPLAYER -->
+      <div class="tab-panel hidden" id="tab-lan">
+        <div class="lan-status-box" id="lan-server-status">Checking local LAN server...</div>
+
+        <div id="lan-setup-view">
+          <div class="lan-columns">
+            <div class="lan-card">
+              <h3>Host a Local Room</h3>
+              <label class="field">
+                <span>Your Name</span>
+                <input type="text" id="lan-host-name" value="Jason" maxlength="24">
+              </label>
+              <label class="field">
+                <span>Your Deck</span>
+                <select id="lan-host-deck"></select>
+              </label>
+              <button class="btn btn-primary" id="btn-lan-create">Create Room</button>
+            </div>
+
+            <div class="lan-card">
+              <h3>Join a Friend's Room</h3>
+              <label class="field">
+                <span>Room Code (4 letters)</span>
+                <input type="text" id="lan-join-code" placeholder="e.g. K7QX" maxlength="4" style="text-transform:uppercase">
+              </label>
+              <label class="field">
+                <span>Your Name</span>
+                <input type="text" id="lan-join-name" value="Friend" maxlength="24">
+              </label>
+              <label class="field">
+                <span>Your Deck</span>
+                <select id="lan-join-deck"></select>
+              </label>
+              <button class="btn btn-primary" id="btn-lan-join">Join Room</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lan-room-view" class="hidden">
+          <div class="room-code-banner">
+            <div>
+              <div class="room-label">ROOM CODE</div>
+              <div class="room-code-big" id="lan-room-code">----</div>
+            </div>
+            <div class="room-share-urls" id="lan-share-urls"></div>
+          </div>
+          <div class="room-slots" id="lan-room-slots"></div>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" id="btn-lan-leave">Leave Room</button>
+            <button class="btn btn-primary btn-lg" id="btn-lan-start" disabled>Waiting for Player 2...</button>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
-            <script src="ingestors/game_startup_with_abilities.js"></script>
-    <script>
-        // UVS Game Engine with Authentic Board Layout and Check System
-        const game = {
-            turn: 1,
-            activePlayer: 0,
-            phase: 'Start',
-            step: 'Ready',
-            gameStarted: false,
-            mulliganPhase: false,
-            currentMulliganPlayer: 0,
-            attackSequence: {
-                active: false,
-                currentAttack: null,
-                currentStep: 'Enhance', // Enhance, Block, Damage
-                attackingPlayer: null,
-                defendingPlayer: null,
-                enhancePasses: 0, // Track consecutive passes
-                currentEnhancePlayer: null // Who's turn to enhance
-            },
-            players: [
-                { 
-                    health: 20,
-                    handSize: 7, // Add hand size property
-                    deck: [], 
-                    hand: [], 
-                    cardPool: [], 
-                    stage: [], 
-                    discard: [],
-                    momentum: [],
-                    removed: [],
-                    assets: [],
-                    character: [],
-                    foundations: [],
-                    mulliganUsed: false
-                },
-                { 
-                    health: 20,
-                    handSize: 7, // Add hand size property
-                    deck: [], 
-                    hand: [], 
-                    cardPool: [], 
-                    stage: [], 
-                    discard: [],
-                    momentum: [],
-                    removed: [],
-                    assets: [],
-                    character: [],
-                    foundations: [],
-                    mulliganUsed: false
-                }
-            ],
-            
-            // UVS Card Database - Loaded from JSON file
-            sampleCards: []
-        };
+  <!-- INTERACTIVE DECISION / PROMPT MODAL -->
+  <div class="modal-backdrop hidden" id="prompt-modal">
+    <div class="modal-card modal-prompt">
+      <h3 id="prompt-title">Decision Required</h3>
+      <p id="prompt-message"></p>
+      <div id="prompt-body"></div>
+      <div class="modal-footer" id="prompt-actions"></div>
+    </div>
+  </div>
 
-        // Load UVS card database from hosted JSON
-        async function loadCardDatabase() {
-            try {
-                const response = await fetch('https://jutt37.github.io/UVSBattlefield/cards.json');
-                if (!response.ok) {
-                    console.warn('Could not load card database from hosted JSON, using fallback cards');
-                    return;
-                }
-                const data = await response.json();
-                game.sampleCards = data.cards || data || [];
-                console.log(`Loaded ${game.sampleCards.length} cards from hosted database`);
-                
-                // If no cards loaded, show a helpful message
-                if (game.sampleCards.length === 0) {
-                    console.log('No cards in database. Check the hosted JSON URL.');
-                }
-            } catch (error) {
-                console.warn('Error loading card database:', error);
-            }
-        }
+  <!-- HOTSEAT PRIVACY CURTAIN -->
+  <div class="modal-backdrop hidden" id="curtain-modal">
+    <div class="modal-card modal-curtain">
+      <div class="curtain-icon">🔒</div>
+      <h2 id="curtain-title">Pass Screen to Player 2</h2>
+      <p id="curtain-sub">Hands are hidden so the other player can't peek.</p>
+      <button class="btn btn-primary btn-lg" id="btn-curtain-reveal">I'm Ready — Reveal Hand</button>
+    </div>
+  </div>
 
-        // Helper functions for image URLs
-        function pad3(n) { 
-            return String(n || '').replace(/\D/g,'').padStart(3,'0'); 
-        }
-        
-        function getImageUrl(card) {
-            // Check if card.image is a direct URL string (from GAME_DATA)
-            if (card.image && typeof card.image === 'string' && card.image.startsWith('http')) {
-                return card.image;
-            }
-            // Check if card.image is an object with url property (from old format)
-            const url = card.image && card.image.url;
-            if (url && url.startsWith('http')) return url;
-            // Fallback to UVS image format
-            const code = card.set && card.set.code;
-            const num = card.set && card.set.number;
-            if (!code || !num) return '';
-            // preview first, fallback to mini if preview 404s
-            return `https://www.uvsultra.online/images/extensions/${code}/${pad3(num)}-preview.jpg`;
-        }
+  <!-- ZONE VIEWER MODAL (Discard / Momentum) -->
+  <div class="modal-backdrop hidden" id="zone-viewer-modal">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="zone-viewer-title">Discard Pile</h3>
+        <button class="modal-close" id="zone-viewer-close">✕</button>
+      </div>
+      <div class="zone-viewer-grid" id="zone-viewer-grid"></div>
+    </div>
+  </div>
 
-        // Helper functions for nested card properties
-        function getCardSpeed(card) {
-            // Try nested structure first, then fallback to flattened
-            return (card.attack && card.attack.speed) || card.speed || 0;
-        }
-        
-        function getCardDamage(card) {
-            // Try nested structure first, then fallback to flattened
-            return (card.attack && card.attack.damage) || card.damage || 0;
-        }
-        
-        function getCardZone(card) {
-            // Try nested structure first, then fallback to flattened
-            return (card.attack && card.attack.zone) || card.zone || 'mid';
-        }
-        
-        function getCardBlock(card) {
-            // Try nested structure first, then fallback to flattened
-            return (card.block && card.block.modifier) || card.block || 0;
-        }
-        
-        function getCardBlockZone(card) {
-            // Try nested structure first, then fallback to flattened
-            return (card.block && card.block.zone) || card.blockZone || 'mid';
-        }
+  <!-- DECKBUILDER MODAL -->
+  <div class="modal-backdrop hidden" id="deckbuilder-modal">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2>🃏 Deckbuilder &amp; Card Library</h2>
+          <p class="modal-sub">Build custom 50+ card UVS decks, or import/export Jason's JSON deck files.</p>
+        </div>
+        <button class="modal-close" id="deckbuilder-close">✕</button>
+      </div>
 
-        function startGame() {
-            if (game.gameStarted) {
-                alert('Game already started!');
-                return;
-            }
-            
-            // Load game data
-            if (typeof GAME_DATA === 'undefined') {
-                alert('Game data not loaded!');
-                return;
-            }
-            
-            // Initialize players with unique card identifiers
-            game.players = [
-                {
-                    id: 0,
-                    name: 'Player 1',
-                    health: GAME_DATA.character.vitality,
-                    handSize: GAME_DATA.character.handSize,
-                    hand: [],
-                    deck: [],
-                    cardPool: [],
-                    stage: [],
-                    foundations: [],
-                    assets: [],
-                    discard: [],
-                    momentum: [],
-                    removed: [],
-                    character: [{
-                        ...GAME_DATA.character,
-                        image: GAME_DATA.character.image || '',
-                        uniqueId: 'char_p1_' + Date.now() + '_' + Math.random()
-                    }],
-                    mulliganUsed: false
-                },
-                {
-                    id: 1,
-                    name: 'Player 2',
-                    health: GAME_DATA.character.vitality,
-                    handSize: GAME_DATA.character.handSize,
-                    hand: [],
-                    deck: [],
-                    cardPool: [],
-                    stage: [],
-                    foundations: [],
-                    assets: [],
-                    discard: [],
-                    momentum: [],
-                    removed: [],
-                    character: [{
-                        ...GAME_DATA.character,
-                        image: GAME_DATA.character.image || '',
-                        uniqueId: 'char_p2_' + Date.now() + '_' + Math.random()
-                    }],
-                    mulliganUsed: false
-                }
-            ];
-            
-            // Add unique identifiers to all cards to prevent cross-player interference
-            let cardCounter = 0;
-            
-            // Process character abilities
-            if (GAME_DATA.character.abilities) {
-                game.players[0].character[0].enhances = [];
-                game.players[0].character[0].responses = [];
-                game.players[0].character[0].static = [];
-                
-                GAME_DATA.character.abilities.forEach(ability => {
-                    let parsed = null;
-                    if (typeof abilitySystem !== 'undefined') {
-                        parsed = abilitySystem.parseAbility(ability);
-                    } else {
-                        // Fallback parsing if abilitySystem is not available
-                        if (ability.startsWith('E:') || ability.startsWith('Enhance:') || ability.startsWith('Enhance ')) {
-                            parsed = { type: 'enhance' };
-                        } else if (ability.startsWith('R:') || ability.startsWith('Response:') || ability.startsWith('Response ')) {
-                            parsed = { type: 'response' };
-                        } else {
-                            parsed = { type: 'static' };
-                        }
-                    }
-                    
-                    if (parsed.type === 'enhance') {
-                        game.players[0].character[0].enhances.push(ability);
-                    } else if (parsed.type === 'response') {
-                        game.players[0].character[0].responses.push(ability);
-                    } else {
-                        game.players[0].character[0].static.push(ability);
-                    }
-                });
-                
-                // Copy character abilities to player 2
-                game.players[1].character[0].enhances = [...game.players[0].character[0].enhances];
-                game.players[1].character[0].responses = [...game.players[0].character[0].responses];
-                game.players[1].character[0].static = [...game.players[0].character[0].static];
-            }
-            
-            // Process foundations with unique IDs
-            GAME_DATA.deck.foundations.forEach(foundation => {
-                const p1Foundation = {
-                    ...foundation,
-                    uniqueId: 'foundation_p1_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                    committed: false,
-                    enhances: [],
-                    responses: [],
-                    static: []
-                };
-                
-                const p2Foundation = {
-                    ...foundation,
-                    uniqueId: 'foundation_p2_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                    committed: false,
-                    enhances: [],
-                    responses: [],
-                    static: []
-                };
-                
-                // Parse abilities
-                if (foundation.abilities) {
-                    foundation.abilities.forEach(ability => {
-                        let parsed = null;
-                        if (typeof abilitySystem !== 'undefined') {
-                            parsed = abilitySystem.parseAbility(ability);
-                        } else {
-                            // Fallback parsing if abilitySystem is not available
-                            if (ability.startsWith('E:') || ability.startsWith('Enhance:') || ability.startsWith('Enhance ')) {
-                                parsed = { type: 'enhance' };
-                            } else if (ability.startsWith('R:') || ability.startsWith('Response:') || ability.startsWith('Response ')) {
-                                parsed = { type: 'response' };
-                            } else {
-                                parsed = { type: 'static' };
-                            }
-                        }
-                        
-                        if (parsed.type === 'enhance') {
-                            p1Foundation.enhances.push(ability);
-                            p2Foundation.enhances.push(ability);
-                        } else if (parsed.type === 'response') {
-                            p1Foundation.responses.push(ability);
-                            p2Foundation.responses.push(ability);
-                        } else {
-                            p1Foundation.static.push(ability);
-                            p2Foundation.static.push(ability);
-                        }
-                    });
-                }
-                
-                game.players[0].deck.push(p1Foundation);
-                game.players[1].deck.push(p2Foundation);
-                cardCounter++;
-            });
-            
-            // Process attacks with unique IDs
-            GAME_DATA.deck.attacks.forEach(attack => {
-                const p1Attack = {
-                    ...attack,
-                    uniqueId: 'attack_p1_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                    enhances: [],
-                    responses: [],
-                    static: []
-                };
-                
-                const p2Attack = {
-                    ...attack,
-                    uniqueId: 'attack_p2_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                    enhances: [],
-                    responses: [],
-                    static: []
-                };
-                
-                // Parse abilities
-                if (attack.abilities) {
-                    attack.abilities.forEach(ability => {
-                        let parsed = null;
-                        if (typeof abilitySystem !== 'undefined') {
-                            parsed = abilitySystem.parseAbility(ability);
-                        } else {
-                            // Fallback parsing if abilitySystem is not available
-                            if (ability.startsWith('E:') || ability.startsWith('Enhance:') || ability.startsWith('Enhance ')) {
-                                parsed = { type: 'enhance' };
-                            } else if (ability.startsWith('R:') || ability.startsWith('Response:') || ability.startsWith('Response ')) {
-                                parsed = { type: 'response' };
-                            } else {
-                                parsed = { type: 'static' };
-                            }
-                        }
-                        
-                        if (parsed.type === 'enhance') {
-                            p1Attack.enhances.push(ability);
-                            p2Attack.enhances.push(ability);
-                        } else if (parsed.type === 'response') {
-                            p1Attack.responses.push(ability);
-                            p2Attack.responses.push(ability);
-                        } else {
-                            p1Attack.static.push(ability);
-                            p2Attack.static.push(ability);
-                        }
-                    });
-                }
-                
-                game.players[0].deck.push(p1Attack);
-                game.players[1].deck.push(p2Attack);
-                cardCounter++;
-            });
-            
-            // Process actions with unique IDs
-            if (GAME_DATA.deck.actions) {
-                GAME_DATA.deck.actions.forEach(action => {
-                    const p1Action = {
-                        ...action,
-                        uniqueId: 'action_p1_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                        enhances: [],
-                        responses: [],
-                        static: []
-                    };
-                    
-                    const p2Action = {
-                        ...action,
-                        uniqueId: 'action_p2_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                        enhances: [],
-                        responses: [],
-                        static: []
-                    };
-                    
-                    // Parse abilities
-                    if (action.abilities) {
-                        action.abilities.forEach(ability => {
-                            let parsed = null;
-                            if (typeof abilitySystem !== 'undefined') {
-                                parsed = abilitySystem.parseAbility(ability);
-                            } else {
-                                // Fallback parsing if abilitySystem is not available
-                                if (ability.startsWith('E:') || ability.startsWith('Enhance:') || ability.startsWith('Enhance ')) {
-                                    parsed = { type: 'enhance' };
-                                } else if (ability.startsWith('R:') || ability.startsWith('Response:') || ability.startsWith('Response ')) {
-                                    parsed = { type: 'response' };
-                                } else {
-                                    parsed = { type: 'static' };
-                                }
-                            }
-                            
-                            if (parsed.type === 'enhance') {
-                                p1Action.enhances.push(ability);
-                                p2Action.enhances.push(ability);
-                            } else if (parsed.type === 'response') {
-                                p1Action.responses.push(ability);
-                                p2Action.responses.push(ability);
-                            } else {
-                                p1Action.static.push(ability);
-                                p2Action.static.push(ability);
-                            }
-                        });
-                    }
-                    
-                    game.players[0].deck.push(p1Action);
-                    game.players[1].deck.push(p2Action);
-                    cardCounter++;
-                });
-            }
-            
-            // Process assets with unique IDs
-            if (GAME_DATA.deck.assets) {
-                GAME_DATA.deck.assets.forEach(asset => {
-                    const p1Asset = {
-                        ...asset,
-                        uniqueId: 'asset_p1_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                        enhances: [],
-                        responses: [],
-                        static: []
-                    };
-                    
-                    const p2Asset = {
-                        ...asset,
-                        uniqueId: 'asset_p2_' + cardCounter + '_' + Date.now() + '_' + Math.random(),
-                        enhances: [],
-                        responses: [],
-                        static: []
-                    };
-                    
-                    // Parse abilities
-                    if (asset.abilities) {
-                        asset.abilities.forEach(ability => {
-                            let parsed = null;
-                            if (typeof abilitySystem !== 'undefined') {
-                                parsed = abilitySystem.parseAbility(ability);
-                            } else {
-                                // Fallback parsing if abilitySystem is not available
-                                if (ability.startsWith('E:') || ability.startsWith('Enhance:') || ability.startsWith('Enhance ')) {
-                                    parsed = { type: 'enhance' };
-                                } else if (ability.startsWith('R:') || ability.startsWith('Response:') || ability.startsWith('Response ')) {
-                                    parsed = { type: 'response' };
-                                } else {
-                                    parsed = { type: 'static' };
-                                }
-                            }
-                            
-                            if (parsed.type === 'enhance') {
-                                p1Asset.enhances.push(ability);
-                                p2Asset.enhances.push(ability);
-                            } else if (parsed.type === 'response') {
-                                p1Asset.responses.push(ability);
-                                p2Asset.responses.push(ability);
-                            } else {
-                                p1Asset.static.push(ability);
-                                p2Asset.static.push(ability);
-                            }
-                        });
-                    }
-                    
-                    game.players[0].deck.push(p1Asset);
-                    game.players[1].deck.push(p2Asset);
-                    cardCounter++;
-                });
-            }
-            
-            // Shuffle decks
-            game.players.forEach(player => {
-                for (let i = player.deck.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
-                }
-            });
-            
-            // Draw initial hands
-            game.players.forEach(player => {
-                for (let i = 0; i < player.handSize && player.deck.length > 0; i++) {
-                    const card = player.deck.pop();
-                    player.hand.push(card);
-                }
-            });
-            
-            game.gameStarted = true;
-            game.mulliganPhase = true;
-            game.currentMulliganPlayer = 0;
-            game.activePlayer = 0;
-            game.turn = 1;
-            game.phase = 'Start';
-            game.step = 'Ready';
-            
-            updateDisplay();
-            
-            document.getElementById('mulligan-btn').style.display = 'inline-block';
-            document.getElementById('keep-hand-btn').style.display = 'inline-block';
-            document.getElementById('mulligan-btn').textContent = 'Player 1 - Mulligan';
-            document.getElementById('keep-hand-btn').textContent = 'Player 1 - Keep Hand';
-            
-            alert('Game started! Both players may mulligan or keep their hands.');
-        }
+      <div class="db-toolbar">
+        <label class="field inline-field">
+          <span>Template</span>
+          <select id="db-template-select"></select>
+        </label>
+        <label class="field inline-field">
+          <span>Deck Name</span>
+          <input type="text" id="db-deck-name" placeholder="My Custom Deck" maxlength="40">
+        </label>
+        <div class="db-toolbar-btns">
+          <button class="btn btn-secondary" id="db-import-btn">📥 Import JSON</button>
+          <input type="file" id="db-import-file" accept=".json" class="hidden">
+          <button class="btn btn-secondary" id="db-export-btn">📤 Export JSON</button>
+          <button class="btn btn-primary" id="db-save-btn">💾 Save Deck</button>
+        </div>
+      </div>
 
-        function drawToHandSize() {
-            if (!game.gameStarted) return;
-            
-            const player = game.players[game.activePlayer];
-            const cardsToDraw = player.handSize - player.hand.length;
-            
-            if (cardsToDraw > 0) {
-                for (let i = 0; i < cardsToDraw && player.deck.length > 0; i++) {
-                    const randomIndex = Math.floor(Math.random() * player.deck.length);
-                    const card = player.deck.splice(randomIndex, 1)[0];
-                    player.hand.push(card);
-                }
-                
-                if (cardsToDraw > 0) {
-                    alert(`Drew ${Math.min(cardsToDraw, player.deck.length)} cards to hand size (${player.handSize})`);
-                }
-            }
-            
-            updateDisplay();
-        }
+      <div class="db-layout">
+        <!-- Left: Card Library Browser -->
+        <div class="db-library">
+          <div class="db-filters">
+            <input type="text" id="db-search" placeholder="Search cards, keywords, abilities...">
+            <select id="db-type-filter">
+              <option value="">All Types</option>
+              <option value="Character">Character</option>
+              <option value="Foundation">Foundation</option>
+              <option value="Attack">Attack</option>
+              <option value="Action">Action</option>
+              <option value="Asset">Asset</option>
+            </select>
+            <select id="db-symbol-filter">
+              <option value="">All Symbols</option>
+            </select>
+          </div>
+          <div class="db-card-grid" id="db-card-grid"></div>
+        </div>
 
-        function readyAllCards() {
-            if (!game.gameStarted) return;
-            
-            const player = game.players[game.activePlayer];
-            let readyCount = 0;
-            
-            // Ready all committed foundations for the ACTIVE PLAYER ONLY
-            player.foundations.forEach(foundation => {
-                if (foundation.committed) {
-                    foundation.committed = false;
-                    readyCount++;
-                }
-            });
-            
-            if (readyCount > 0) {
-                alert(`Ready Step: ${readyCount} foundations readied`);
-            }
-            
-            updateDisplay();
-        }
+        <!-- Right: Active Deck List -->
+        <div class="db-roster">
+          <div class="db-char-box" id="db-char-box"></div>
+          <div class="db-stats" id="db-stats"></div>
+          <div class="db-validation" id="db-validation"></div>
+          <div class="db-deck-list" id="db-deck-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        function playCard(cardIndex) {
-            if (!game.gameStarted) return;
-            
-            const player = game.players[game.activePlayer];
-            if (cardIndex >= player.hand.length) return;
-            
-            const card = player.hand[cardIndex];
-            
-            // Check if we're in an attack sequence enhance step
-            if (game.attackSequence.active && 
-                game.attackSequence.currentStep === 'Enhance' && 
-                game.attackSequence.currentEnhancePlayer === game.activePlayer) {
-                
-                // Allow playing action cards as enhances during enhance step
-                if (card.type === 'Action' && card.enhances && card.enhances.length > 0) {
-                    playActionAsEnhance(cardIndex);
-                    return;
-                }
-            }
-            
-            // Check card pool limit (10 cards)
-            if (player.cardPool.length >= 10) {
-                alert('Card Pool is full (max 10 cards)!');
-                return;
-            }
-            
-            // Check if deck has cards for check
-            if (player.deck.length === 0) {
-                alert('Cannot play card: No cards in deck for check!');
-                return;
-            }
-            
-            // Calculate required difficulty (progressive difficulty)
-            let requiredDifficulty = card.difficulty + player.cardPool.length;
-            
-            // Apply check bonus if available
-            let checkBonus = 0;
-            if (game.nextCheckBonus && game.nextCheckBonus[game.activePlayer]) {
-                const bonus = game.nextCheckBonus[game.activePlayer];
-                if (card.type === 'Attack' && getCardZone(card) === 'Ranged') {
-                    checkBonus = bonus.rangedBonus;
-                } else {
-                    checkBonus = bonus.bonus;
-                }
-                requiredDifficulty -= checkBonus; // Reduce difficulty by the bonus
-            }
-            
-            // Perform check by discarding top card
-            const checkCard = player.deck.splice(0, 1)[0]; // Remove top card
-            player.discard.push(checkCard); // Add to discard
-            
-            const checkValue = checkCard.control || checkCard.check || 0;
-            
-            // Check if check passes
-            if (checkValue >= requiredDifficulty) {
-                // Check passes - play the card
-                player.hand.splice(cardIndex, 1);
-                player.cardPool.push(card);
-                
-                // Clear check bonus after use
-                if (game.nextCheckBonus && game.nextCheckBonus[game.activePlayer]) {
-                    const bonus = game.nextCheckBonus[game.activePlayer];
-                    delete game.nextCheckBonus[game.activePlayer];
-                    alert(`Check bonus from ${bonus.source} applied! Check passed! ${checkCard.name} (${checkValue}) ≥ ${requiredDifficulty}. ${card.name} played successfully!`);
-                } else {
-                    alert(`Check passed! ${checkCard.name} (${checkValue}) ≥ ${requiredDifficulty}. ${card.name} played successfully!`);
-                }
-                
-                // If this is an attack, start the attack sequence
-                if (card.type === 'Attack') {
-                    startAttackSequence(card);
-                } else {
-                    updateDisplay();
-                }
-            } else {
-                // Check fails - need foundations to commit
-                const shortfall = requiredDifficulty - checkValue;
-                const availableFoundations = player.foundations.filter(f => !f.committed);
-                
-                if (availableFoundations.length >= shortfall) {
-                    // Can commit enough foundations
-                    const foundationsToCommit = availableFoundations.slice(0, shortfall);
-                    foundationsToCommit.forEach(f => f.committed = true);
-                    
-                    player.hand.splice(cardIndex, 1);
-                    player.cardPool.push(card);
-                    
-                    // If this is an attack, start the attack sequence
-                    if (card.type === 'Attack') {
-                        startAttackSequence(card);
-                    } else {
-                        updateDisplay();
-                        alert(`Check failed! ${checkCard.name} (${checkValue}) < ${requiredDifficulty}. Committed ${shortfall} foundations. ${card.name} played successfully!`);
-                    }
-                } else {
-                    // Cannot play the card - FORCED TURN END
-                    updateDisplay();
-                    alert(`Check failed! ${checkCard.name} (${checkValue}) < ${requiredDifficulty}. Need ${shortfall} foundations but only have ${availableFoundations.length} available. ${card.name} cannot be played! FORCED TURN END!`);
-                    
-                    // Distribute cards and end turn
-                    distributeCardPool(game.activePlayer);
-                    nextTurn();
-                }
-            }
-        }
+  <div class="toast-container" id="toast-container"></div>
 
-        function playActionAsEnhance(cardIndex) {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Enhance') {
-                alert('No enhance step active!');
-                return;
-            }
-            
-            const player = game.players[game.activePlayer];
-            if (cardIndex >= player.hand.length) return;
-            
-            const card = player.hand[cardIndex];
-            
-            if (card.type !== 'Action' || !card.enhances || card.enhances.length === 0) {
-                alert('Card is not an action with enhance abilities!');
-                return;
-            }
-            
-            const enhanceAbility = card.enhances[0];
-            const attack = game.attackSequence.currentAttack;
-            
-            // Parse and apply the enhance effect
-            if (enhanceAbility.includes('+1 damage')) {
-                game.attackSequence.damageModifier += 1;
-                const newDamage = getCardDamage(attack) + game.attackSequence.damageModifier;
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\n${attack.name} gets +1 damage! (Now ${newDamage} damage)`);
-            } else if (enhanceAbility.includes('+2 damage')) {
-                game.attackSequence.damageModifier += 2;
-                const newDamage = getCardDamage(attack) + game.attackSequence.damageModifier;
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\n${attack.name} gets +2 damage! (Now ${newDamage} damage)`);
-            } else if (enhanceAbility.includes('-1 speed')) {
-                game.attackSequence.speedModifier -= 1;
-                const newSpeed = Math.max(1, getCardSpeed(attack) + game.attackSequence.speedModifier);
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\n${attack.name} gets -1 speed! (Now Speed ${newSpeed})`);
-            } else if (enhanceAbility.includes('+1 speed')) {
-                game.attackSequence.speedModifier += 1;
-                const newSpeed = getCardSpeed(attack) + game.attackSequence.speedModifier;
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\n${attack.name} gets +1 speed! (Now Speed ${newSpeed})`);
-            } else if (enhanceAbility.includes('Discard the top 4 cards')) {
-                // Handle the specific enhance: "Discard the top 4 cards of your deck: Add 1 Ranged attack discarded this way to your hand."
-                if (player.deck.length >= 4) {
-                    const discardedCards = player.deck.splice(0, 4);
-                    player.discard.push(...discardedCards);
-                    
-                    // Find Ranged attacks among discarded cards
-                    const rangedAttacks = discardedCards.filter(card => 
-                        card.type === 'Attack' && getCardZone(card) === 'Ranged'
-                    );
-                    
-                    if (rangedAttacks.length > 0) {
-                        // Add the first Ranged attack to hand
-                        const rangedAttack = rangedAttacks[0];
-                        player.hand.push(rangedAttack);
-                        alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nDiscarded 4 cards. Found ${rangedAttacks.length} Ranged attack(s). Added ${rangedAttack.name} to hand.`);
-                    } else {
-                        alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nDiscarded 4 cards. No Ranged attacks found.`);
-                    }
-                } else {
-                    alert('Not enough cards in deck to use this enhance!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('Shuffle up to 3 cards')) {
-                // Handle Expert Archery enhance: "E Flip: Shuffle up to 3 cards in either player's discard pile back into their deck."
-                const currentPlayer = game.players[game.activePlayer];
-                const otherPlayer = game.players[(game.activePlayer + 1) % 2];
-                
-                // For now, shuffle 3 cards from current player's discard back to deck
-                const cardsToShuffle = Math.min(3, currentPlayer.discard.length);
-                if (cardsToShuffle > 0) {
-                    const shuffledCards = currentPlayer.discard.splice(-cardsToShuffle);
-                    currentPlayer.deck.push(...shuffledCards);
-                    
-                    // Shuffle the deck
-                    for (let i = currentPlayer.deck.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [currentPlayer.deck[i], currentPlayer.deck[j]] = [currentPlayer.deck[j], currentPlayer.deck[i]];
-                    }
-                    
-                    alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nShuffled ${cardsToShuffle} cards from discard pile back into deck.`);
-                } else {
-                    alert('No cards in discard pile to shuffle!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('Your next check to play a card gets +1')) {
-                // Handle Expert Archery enhance: "E Flip: Your next check to play a card gets +1. If that card is a Ranged attack it gets +2 instead."
-                // Store this effect for the next check
-                if (!game.nextCheckBonus) {
-                    game.nextCheckBonus = {};
-                }
-                game.nextCheckBonus[game.activePlayer] = {
-                    bonus: 1,
-                    rangedBonus: 2,
-                    source: card.name
-                };
-                
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nNext check to play a card gets +1. If it's a Ranged attack, it gets +2 instead.`);
-            } else if (enhanceAbility.includes('add the top card of your deck to your momentum')) {
-                // Handle momentum effects like Crowd's Darling: "Enhance Commit: If your attack deals damage, add the top card of your deck to your momentum."
-                // Store this as a conditional effect that triggers when damage is dealt
-                if (!game.conditionalEffects) {
-                    game.conditionalEffects = {};
-                }
-                if (!game.conditionalEffects[game.activePlayer]) {
-                    game.conditionalEffects[game.activePlayer] = [];
-                }
-                
-                game.conditionalEffects[game.activePlayer].push({
-                    type: 'addToMomentum',
-                    condition: 'attackDealsDamage',
-                    source: card.name,
-                    effect: 'addTopCardToMomentum'
-                });
-                
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nIf the attack deals damage, the top card of your deck will be added to your momentum.`);
-            } else if (enhanceAbility.includes('add 1 card from your momentum to your hand')) {
-                // Handle momentum to hand effects like Hungry for Fame: "Enhance Commit, flip: Add 1 card from your momentum to your hand."
-                if (player.momentum.length > 0) {
-                    const momentumCard = player.momentum.pop(); // Remove from momentum
-                    player.hand.push(momentumCard); // Add to hand
-                    alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nAdded ${momentumCard.name} from momentum to hand.`);
-                } else {
-                    alert('No cards in momentum to add to hand!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('draw 1 card') || enhanceAbility.includes('Draw 1 card')) {
-                // Handle draw effects
-                if (player.deck.length > 0) {
-                    const drawnCard = player.deck.pop();
-                    player.hand.push(drawnCard);
-                    alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nDrew 1 card: ${drawnCard.name}`);
-                } else {
-                    alert('No cards in deck to draw!');
-                    return;
-                }
-            } else {
-                // Generic enhance effect
-                alert(`Player ${game.activePlayer + 1} uses ${card.name}!\nEnhance effect: ${enhanceAbility}`);
-            }
-            
-            // Remove the action card from hand (it's used as an enhance)
-            player.hand.splice(cardIndex, 1);
-            
-            // Switch to other player immediately
-            const previousPlayer = game.attackSequence.currentEnhancePlayer;
-            game.attackSequence.currentEnhancePlayer = (game.attackSequence.currentEnhancePlayer + 1) % 2;
-            game.attackSequence.enhancePasses = 0; // Reset passes
-            
-            updateDisplay();
-            alert(`Player ${previousPlayer + 1} used ${card.name}!\nNow Player ${game.attackSequence.currentEnhancePlayer + 1}'s turn to enhance or pass.`);
-        }
-
-        function distributeCardPool(playerIndex) {
-            const player = game.players[playerIndex];
-            const distribution = {
-                foundations: [],
-                attacks: [],
-                actions: [],
-                assets: [],
-                characters: []
-            };
-            
-            // Categorize cards in card pool
-            player.cardPool.forEach(card => {
-                switch(card.type) {
-                    case 'Foundation':
-                        distribution.foundations.push(card);
-                        break;
-                    case 'Attack':
-                        distribution.attacks.push(card);
-                        break;
-                    case 'Action':
-                        distribution.actions.push(card);
-                        break;
-                    case 'Asset':
-                        distribution.assets.push(card);
-                        break;
-                    case 'Character':
-                        distribution.characters.push(card);
-                        break;
-                }
-            });
-            
-            // Move cards to appropriate zones
-            // Foundations go to foundations zone (UNCOMMITTED - they're newly built)
-            distribution.foundations.forEach(foundation => {
-                foundation.committed = false; // Ensure new foundations are uncommitted
-                player.foundations.push(foundation);
-            });
-            
-            // Attacks that dealt damage go to momentum, others go to discard
-            distribution.attacks.forEach(attack => {
-                // Check if this attack dealt damage by looking at recent attack sequence
-                if (game.attackSequence && 
-                    game.attackSequence.currentAttack && 
-                    game.attackSequence.currentAttack.id === attack.id &&
-                    game.attackSequence.damageDealt > 0) {
-                    player.momentum.push(attack);
-                } else {
-                    player.discard.push(attack);
-                }
-            });
-            
-            // Actions go to discard
-            player.discard.push(...distribution.actions);
-            
-            // Assets go to assets zone
-            player.assets.push(...distribution.assets);
-            
-            // Characters go to character zone
-            player.character.push(...distribution.characters);
-            
-            // Clear card pool
-            player.cardPool = [];
-            
-            // Show distribution results
-            const results = [];
-            if (distribution.foundations.length > 0) results.push(`${distribution.foundations.length} Foundations → Foundations zone (uncommitted)`);
-            if (distribution.attacks.length > 0) results.push(`${distribution.attacks.length} Attacks → Momentum zone`);
-            if (distribution.actions.length > 0) results.push(`${distribution.actions.length} Actions → Discard pile`);
-            if (distribution.assets.length > 0) results.push(`${distribution.assets.length} Assets → Assets zone`);
-            if (distribution.characters.length > 0) results.push(`${distribution.characters.length} Characters → Character zone`);
-            
-            alert(`Turn End - Card Distribution:\n${results.join('\n')}`);
-        }
-
-        function startAttackSequence(attackCard) {
-            game.attackSequence.active = true;
-            game.attackSequence.currentAttack = attackCard;
-            game.attackSequence.currentStep = 'Enhance';
-            game.attackSequence.attackingPlayer = game.activePlayer;
-            game.attackSequence.defendingPlayer = (game.activePlayer + 1) % 2;
-            game.attackSequence.enhancePasses = 0;
-            game.attackSequence.currentEnhancePlayer = game.activePlayer; // Attacking player goes first
-            game.attackSequence.damageDealt = 0; // Initialize damage dealt
-            game.attackSequence.damageModifier = 0; // Initialize damage modifier
-            game.attackSequence.speedModifier = 0; // Initialize speed modifier
-            
-            updateDisplay();
-            alert(`Attack Sequence Started!\n${attackCard.name} (${getCardDamage(attackCard)} damage, Speed ${getCardSpeed(attackCard)}, ${getCardZone(attackCard)} zone)\nEnhance Step - Attacking player's turn`);
-        }
-
-        function useFoundationEnhance(playerIndex, foundationIndex) {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Enhance') {
-                alert('No enhance step active!');
-                return;
-            }
-            
-            if (game.attackSequence.currentEnhancePlayer !== playerIndex) {
-                alert('Not your turn to enhance!');
-                return;
-            }
-            
-            const player = game.players[playerIndex];
-            const attack = game.attackSequence.currentAttack;
-            
-            if (foundationIndex >= player.foundations.length) {
-                alert('Invalid foundation!');
-                return;
-            }
-            
-            const foundation = player.foundations[foundationIndex];
-            
-            if (foundation.committed) {
-                alert('Foundation is already committed!');
-                return;
-            }
-            
-            if (!foundation.enhances || foundation.enhances.length === 0) {
-                alert('Foundation has no enhance abilities!');
-                return;
-            }
-            
-            const enhanceAbility = foundation.enhances[0];
-            
-            // Parse and apply the enhance effect
-            if (enhanceAbility.includes('+1 damage')) {
-                game.attackSequence.damageModifier += 1;
-                const newDamage = getCardDamage(attack) + game.attackSequence.damageModifier;
-                alert(`Player ${playerIndex + 1} uses ${foundation.name}!\n${attack.name} gets +1 damage! (Now ${newDamage} damage)`);
-            } else if (enhanceAbility.includes('+2 damage')) {
-                game.attackSequence.damageModifier += 2;
-                const newDamage = getCardDamage(attack) + game.attackSequence.damageModifier;
-                alert(`Player ${playerIndex + 1} uses ${foundation.name}!\n${attack.name} gets +2 damage! (Now ${newDamage} damage)`);
-            } else if (enhanceAbility.includes('-1 speed')) {
-                game.attackSequence.speedModifier -= 1;
-                const newSpeed = Math.max(1, getCardSpeed(attack) + game.attackSequence.speedModifier); // Speed can't go below 1
-                alert(`Player ${playerIndex + 1} uses ${foundation.name}!\n${attack.name} gets -1 speed! (Now Speed ${newSpeed})`);
-            } else if (enhanceAbility.includes('+1 speed')) {
-                game.attackSequence.speedModifier += 1;
-                const newSpeed = getCardSpeed(attack) + game.attackSequence.speedModifier;
-                alert(`Player ${playerIndex + 1} uses ${foundation.name}!\n${attack.name} gets +1 speed! (Now Speed ${newSpeed})`);
-            } else if (enhanceAbility.includes('Shuffle up to 3 cards')) {
-                // Handle Expert Archery enhance: "E Flip: Shuffle up to 3 cards in either player's discard pile back into their deck."
-                const currentPlayer = game.players[playerIndex];
-                const otherPlayer = game.players[(playerIndex + 1) % 2];
-                
-                // For now, shuffle 3 cards from current player's discard back to deck
-                const cardsToShuffle = Math.min(3, currentPlayer.discard.length);
-                if (cardsToShuffle > 0) {
-                    const shuffledCards = currentPlayer.discard.splice(-cardsToShuffle);
-                    currentPlayer.deck.push(...shuffledCards);
-                    
-                    // Shuffle the deck
-                    for (let i = currentPlayer.deck.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [currentPlayer.deck[i], currentPlayer.deck[j]] = [currentPlayer.deck[j], currentPlayer.deck[i]];
-                    }
-                    
-                    alert(`Player ${playerIndex + 1} uses ${foundation.name}!\nShuffled ${cardsToShuffle} cards from discard pile back into deck.`);
-                } else {
-                    alert('No cards in discard pile to shuffle!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('Your next check to play a card gets +1')) {
-                // Handle Expert Archery enhance: "E Flip: Your next check to play a card gets +1. If that card is a Ranged attack it gets +2 instead."
-                // Store this effect for the next check
-                if (!game.nextCheckBonus) {
-                    game.nextCheckBonus = {};
-                }
-                game.nextCheckBonus[playerIndex] = {
-                    bonus: 1,
-                    rangedBonus: 2,
-                    source: foundation.name
-                };
-                
-                alert(`Player ${playerIndex + 1} uses ${foundation.name}!\nNext check to play a card gets +1. If it's a Ranged attack, it gets +2 instead.`);
-            } else if (enhanceAbility.includes('add the top card of your deck to your momentum')) {
-                // Handle momentum effects like Crowd's Darling: "Enhance Commit: If your attack deals damage, add the top card of your deck to your momentum."
-                // Store this as a conditional effect that triggers when damage is dealt
-                if (!game.conditionalEffects) {
-                    game.conditionalEffects = {};
-                }
-                if (!game.conditionalEffects[playerIndex]) {
-                    game.conditionalEffects[playerIndex] = [];
-                }
-                
-                game.conditionalEffects[playerIndex].push({
-                    type: 'addToMomentum',
-                    condition: 'attackDealsDamage',
-                    source: foundation.name,
-                    effect: 'addTopCardToMomentum'
-                });
-                
-                alert(`Player ${playerIndex + 1} uses ${foundation.name}!\nIf the attack deals damage, the top card of your deck will be added to your momentum.`);
-            } else if (enhanceAbility.includes('add 1 card from your momentum to your hand')) {
-                // Handle momentum to hand effects like Hungry for Fame: "Enhance Commit, flip: Add 1 card from your momentum to your hand."
-                if (player.momentum.length > 0) {
-                    const momentumCard = player.momentum.pop(); // Remove from momentum
-                    player.hand.push(momentumCard); // Add to hand
-                    alert(`Player ${playerIndex + 1} uses ${foundation.name}!\nAdded ${momentumCard.name} from momentum to hand.`);
-                } else {
-                    alert('No cards in momentum to add to hand!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('draw 1 card') || enhanceAbility.includes('Draw 1 card')) {
-                // Handle draw effects
-                if (player.deck.length > 0) {
-                    const drawnCard = player.deck.pop();
-                    player.hand.push(drawnCard);
-                    alert(`Player ${playerIndex + 1} uses ${foundation.name}!\nDrew 1 card: ${drawnCard.name}`);
-                } else {
-                    alert('No cards in deck to draw!');
-                    return;
-                }
-            }
-            
-            // Commit the foundation
-            foundation.committed = true;
-            
-            // Switch to other player immediately
-            const previousPlayer = game.attackSequence.currentEnhancePlayer;
-            game.attackSequence.currentEnhancePlayer = (game.attackSequence.currentEnhancePlayer + 1) % 2;
-            game.attackSequence.enhancePasses = 0; // Reset passes
-            
-            updateDisplay();
-            alert(`Player ${previousPlayer + 1} used ${foundation.name}!\nNow Player ${game.attackSequence.currentEnhancePlayer + 1}'s turn to enhance or pass.`);
-        }
-
-        function useCardPoolEnhance(playerIndex, cardIndex) {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Enhance') {
-                alert('No enhance step active!');
-                return;
-            }
-            
-            if (game.attackSequence.currentEnhancePlayer !== playerIndex) {
-                alert('Not your turn to enhance!');
-                return;
-            }
-            
-            const player = game.players[playerIndex];
-            const attack = game.attackSequence.currentAttack;
-            
-            if (cardIndex >= player.cardPool.length) {
-                alert('Invalid card!');
-                return;
-            }
-            
-            const card = player.cardPool[cardIndex];
-            
-            if (!card.enhances || card.enhances.length === 0) {
-                alert('Card has no enhance abilities!');
-                return;
-            }
-            
-            if (card.type !== 'Attack' && card.type !== 'Action') {
-                alert('Only attacks and actions in the card pool can use enhances!');
-                return;
-            }
-            
-            const enhanceAbility = card.enhances[0];
-            
-            // Parse and apply the enhance effect
-            if (enhanceAbility.includes('+1 damage')) {
-                game.attackSequence.damageModifier += 1;
-                const newDamage = getCardDamage(attack) + game.attackSequence.damageModifier;
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\n${attack.name} gets +1 damage! (Now ${newDamage} damage)`);
-            } else if (enhanceAbility.includes('+2 damage')) {
-                game.attackSequence.damageModifier += 2;
-                const newDamage = getCardDamage(attack) + game.attackSequence.damageModifier;
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\n${attack.name} gets +2 damage! (Now ${newDamage} damage)`);
-            } else if (enhanceAbility.includes('-1 speed')) {
-                game.attackSequence.speedModifier -= 1;
-                const newSpeed = Math.max(1, getCardSpeed(attack) + game.attackSequence.speedModifier); // Speed can't go below 1
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\n${attack.name} gets -1 speed! (Now Speed ${newSpeed})`);
-            } else if (enhanceAbility.includes('+1 speed')) {
-                game.attackSequence.speedModifier += 1;
-                const newSpeed = getCardSpeed(attack) + game.attackSequence.speedModifier;
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\n${attack.name} gets +1 speed! (Now Speed ${newSpeed})`);
-            } else if (enhanceAbility.includes('Shuffle up to 3 cards')) {
-                // Handle Expert Archery enhance: "E Flip: Shuffle up to 3 cards in either player's discard pile back into their deck."
-                const currentPlayer = game.players[playerIndex];
-                const otherPlayer = game.players[(playerIndex + 1) % 2];
-                
-                // For now, shuffle 3 cards from current player's discard back to deck
-                const cardsToShuffle = Math.min(3, currentPlayer.discard.length);
-                if (cardsToShuffle > 0) {
-                    const shuffledCards = currentPlayer.discard.splice(-cardsToShuffle);
-                    currentPlayer.deck.push(...shuffledCards);
-                    
-                    // Shuffle the deck
-                    for (let i = currentPlayer.deck.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [currentPlayer.deck[i], currentPlayer.deck[j]] = [currentPlayer.deck[j], currentPlayer.deck[i]];
-                    }
-                    
-                    alert(`Player ${playerIndex + 1} uses ${card.name}!\nShuffled ${cardsToShuffle} cards from discard pile back into deck.`);
-                } else {
-                    alert('No cards in discard pile to shuffle!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('Your next check to play a card gets +1')) {
-                // Handle Expert Archery enhance: "E Flip: Your next check to play a card gets +1. If that card is a Ranged attack it gets +2 instead."
-                // Store this effect for the next check
-                if (!game.nextCheckBonus) {
-                    game.nextCheckBonus = {};
-                }
-                game.nextCheckBonus[playerIndex] = {
-                    bonus: 1,
-                    rangedBonus: 2,
-                    source: card.name
-                };
-                
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\nNext check to play a card gets +1. If it's a Ranged attack, it gets +2 instead.`);
-            } else if (enhanceAbility.includes('add the top card of your deck to your momentum')) {
-                // Handle momentum effects like Crowd's Darling: "Enhance Commit: If your attack deals damage, add the top card of your deck to your momentum."
-                // Store this as a conditional effect that triggers when damage is dealt
-                if (!game.conditionalEffects) {
-                    game.conditionalEffects = {};
-                }
-                if (!game.conditionalEffects[playerIndex]) {
-                    game.conditionalEffects[playerIndex] = [];
-                }
-                
-                game.conditionalEffects[playerIndex].push({
-                    type: 'addToMomentum',
-                    condition: 'attackDealsDamage',
-                    source: card.name,
-                    effect: 'addTopCardToMomentum'
-                });
-                
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\nIf the attack deals damage, the top card of your deck will be added to your momentum.`);
-            } else if (enhanceAbility.includes('add 1 card from your momentum to your hand')) {
-                // Handle momentum to hand effects like Hungry for Fame: "Enhance Commit, flip: Add 1 card from your momentum to your hand."
-                if (player.momentum.length > 0) {
-                    const momentumCard = player.momentum.pop(); // Remove from momentum
-                    player.hand.push(momentumCard); // Add to hand
-                    alert(`Player ${playerIndex + 1} uses ${card.name}!\nAdded ${momentumCard.name} from momentum to hand.`);
-                } else {
-                    alert('No cards in momentum to add to hand!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('draw 1 card') || enhanceAbility.includes('Draw 1 card')) {
-                // Handle draw effects
-                if (player.deck.length > 0) {
-                    const drawnCard = player.deck.pop();
-                    player.hand.push(drawnCard);
-                    alert(`Player ${playerIndex + 1} uses ${card.name}!\nDrew 1 card: ${drawnCard.name}`);
-                } else {
-                    alert('No cards in deck to draw!');
-                    return;
-                }
-            } else if (enhanceAbility.includes('Discard the top 4 cards')) {
-                // Handle the specific enhance: "Discard the top 4 cards of your deck: Add 1 Ranged attack discarded this way to your hand."
-                if (player.deck.length >= 4) {
-                    const discardedCards = player.deck.splice(0, 4);
-                    player.discard.push(...discardedCards);
-                    
-                    // Find Ranged attacks among discarded cards
-                    const rangedAttacks = discardedCards.filter(card => 
-                        card.type === 'Attack' && getCardZone(card) === 'Ranged'
-                    );
-                    
-                    if (rangedAttacks.length > 0) {
-                        // Add the first Ranged attack to hand
-                        const rangedAttack = rangedAttacks[0];
-                        player.hand.push(rangedAttack);
-                        alert(`Player ${playerIndex + 1} uses ${card.name}!\nDiscarded 4 cards. Found ${rangedAttacks.length} Ranged attack(s). Added ${rangedAttack.name} to hand.`);
-                    } else {
-                        alert(`Player ${playerIndex + 1} uses ${card.name}!\nDiscarded 4 cards. No Ranged attacks found.`);
-                    }
-                } else {
-                    alert('Not enough cards in deck to use this enhance!');
-                    return;
-                }
-            } else {
-                // Generic enhance effect
-                alert(`Player ${playerIndex + 1} uses ${card.name}!\nEnhance effect: ${enhanceAbility}`);
-            }
-            
-            // Switch to other player immediately
-            const previousPlayer = game.attackSequence.currentEnhancePlayer;
-            game.attackSequence.currentEnhancePlayer = (game.attackSequence.currentEnhancePlayer + 1) % 2;
-            game.attackSequence.enhancePasses = 0; // Reset passes
-            
-            updateDisplay();
-            alert(`Player ${previousPlayer + 1} used ${card.name}!\nNow Player ${game.attackSequence.currentEnhancePlayer + 1}'s turn to enhance or pass.`);
-        }
-
-        function passEnhance() {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Enhance') {
-                alert('No enhance step active!');
-                return;
-            }
-            
-            // During attack sequence, the current enhance player can pass
-            // We don't need to check against game.activePlayer since this is a separate sequence
-            // Just make sure we're in the enhance step
-            
-            game.attackSequence.enhancePasses++;
-            
-            if (game.attackSequence.enhancePasses >= 2) {
-                // Both players passed consecutively, move to Block Step
-                alert('Both players passed. Moving to Block Step!');
-                startBlockStep();
-            } else {
-                // Switch to other player
-                game.attackSequence.currentEnhancePlayer = (game.attackSequence.currentEnhancePlayer + 1) % 2;
-                updateDisplay();
-                alert(`Player ${game.attackSequence.currentEnhancePlayer + 1}'s turn to enhance or pass`);
-            }
-        }
-
-        function startBlockStep() {
-            game.attackSequence.currentStep = 'Block';
-            game.attackSequence.blockAttempted = false;
-            game.attackSequence.blockSuccess = false;
-            game.attackSequence.blockCard = null;
-            game.attackSequence.blockZone = null;
-            
-            const attack = game.attackSequence.currentAttack;
-            const defendingPlayer = game.attackSequence.defendingPlayer;
-            
-            updateDisplay();
-            alert(`Block Step!\nDefending player (${defendingPlayer + 1}) may attempt to block ${attack.name}\nAttack: ${attack.damage} damage, Speed ${attack.speed}, ${attack.zone} zone`);
-        }
-        
-        function attemptBlock(cardIndex) {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Block') {
-                alert('No block step active!');
-                return;
-            }
-            
-            if (game.attackSequence.blockAttempted) {
-                alert('Block already attempted!');
-                return;
-            }
-            
-            const defendingPlayer = game.attackSequence.defendingPlayer;
-            const attackingPlayer = game.attackSequence.attackingPlayer;
-            const blockCard = game.players[defendingPlayer].hand[cardIndex];
-            const attackCard = game.attackSequence.currentAttack;
-            
-            // Check if block zone is compatible with attack zone
-            if (!canBlock(getCardZone(attackCard), getCardBlockZone(blockCard))) {
-                alert(`Cannot block ${getCardZone(attackCard)} attack with ${getCardBlockZone(blockCard)} block!`);
-                return;
-            }
-            
-            // Move block card to card pool
-            game.players[defendingPlayer].hand.splice(cardIndex, 1);
-            game.players[defendingPlayer].cardPool.push(blockCard);
-            
-            // Calculate block difficulty using modified speed
-            const currentSpeed = getCardSpeed(attackCard) + (game.attackSequence.speedModifier || 0);
-            const blockDifficulty = currentSpeed + getCardBlock(blockCard) + game.players[defendingPlayer].cardPool.length - 1; // -1 because we just added the block card
-            
-            // Perform block check
-            const checkCard = game.players[defendingPlayer].deck.pop();
-            game.players[defendingPlayer].discard.push(checkCard);
-            
-            const blockSuccess = (checkCard.control || checkCard.check || 0) >= blockDifficulty;
-            
-            if (blockSuccess) {
-                alert(`Block successful! Check: ${checkCard.control || checkCard.check || 0} vs Difficulty: ${blockDifficulty}`);
-                game.attackSequence.blockSuccess = true;
-                game.attackSequence.blockCard = blockCard;
-                game.attackSequence.blockZone = getCardBlockZone(blockCard);
-                game.attackSequence.blockAttempted = true;
-                updateDisplay();
-                
-                // Move to Damage Step
-                setTimeout(() => {
-                    startDamageStep();
-                }, 1000);
-            } else {
-                // Block check failed - allow foundation commitment
-                const shortfall = blockDifficulty - (checkCard.control || checkCard.check || 0);
-                const availableFoundations = game.players[defendingPlayer].foundations.filter(f => !f.committed);
-                
-                if (availableFoundations.length >= shortfall) {
-                    // Can commit enough foundations to pass the block
-                    const foundationsToCommit = availableFoundations.slice(0, shortfall);
-                    foundationsToCommit.forEach(f => f.committed = true);
-                    
-                    alert(`Block check failed! ${checkCard.name} (${checkCard.control || checkCard.check || 0}) < ${blockDifficulty}. Committed ${shortfall} foundations. Block successful!`);
-                    game.attackSequence.blockSuccess = true;
-                    game.attackSequence.blockCard = blockCard;
-                    game.attackSequence.blockZone = getCardBlockZone(blockCard);
-                    game.attackSequence.blockAttempted = true;
-                    updateDisplay();
-                    
-                    // Move to Damage Step
-                    setTimeout(() => {
-                        startDamageStep();
-                    }, 1000);
-                } else {
-                    // Cannot pass the block check - block fails
-                    alert(`Block check failed! ${checkCard.name} (${checkCard.control || checkCard.check || 0}) < ${blockDifficulty}. Need ${shortfall} foundations but only have ${availableFoundations.length} available. Block fails!`);
-                    
-                    // Remove failed block from card pool and add to discard
-                    game.players[defendingPlayer].cardPool.pop();
-                    game.players[defendingPlayer].discard.push(blockCard);
-                    game.attackSequence.blockAttempted = true;
-                    updateDisplay();
-                    
-                    // Move to Damage Step
-                    setTimeout(() => {
-                        startDamageStep();
-                    }, 1000);
-                }
-            }
-        }
-        
-        function canBlock(attackZone, blockZone) {
-            // High and Mid zones are adjacent
-            // Low and Mid zones are adjacent
-            // Mid zone is adjacent to both High and Low zones
-            // High and Low zones are NOT adjacent zones
-            
-            if (attackZone === blockZone) return true; // Same zone = full block
-            
-            if (attackZone === 'Mid' || blockZone === 'Mid') return true; // Mid is adjacent to everything
-            
-            return false; // High and Low are not adjacent
-        }
-        
-        function startDamageStep() {
-            game.attackSequence.currentStep = 'Damage';
-            updateDisplay();
-            
-            const attackingPlayer = game.attackSequence.attackingPlayer;
-            const defendingPlayer = game.attackSequence.defendingPlayer;
-            const attackCard = game.attackSequence.currentAttack;
-            
-            let damageDealt = getCardDamage(attackCard) + (game.attackSequence.damageModifier || 0);
-            let damageMessage = `Attack deals ${damageDealt} damage.`;
-            
-            if (game.attackSequence.blockSuccess) {
-                const attackZone = getCardZone(attackCard);
-                const blockZone = game.attackSequence.blockZone;
-                
-                if (attackZone === blockZone) {
-                    damageDealt = 0;
-                    damageMessage = `Attack completely blocked! No damage dealt.`;
-                } else {
-                    damageDealt = Math.ceil(damageDealt / 2);
-                    damageMessage = `Attack partially blocked! ${damageDealt} damage dealt (half damage, rounded up).`;
-                }
-            }
-            
-            // Store damage dealt for card distribution
-            game.attackSequence.damageDealt = damageDealt;
-            
-            // Apply damage
-            game.players[defendingPlayer].health -= damageDealt;
-            
-            // Trigger conditional effects if damage was dealt
-            if (damageDealt > 0 && game.conditionalEffects) {
-                const attackingPlayer = game.attackSequence.attackingPlayer;
-                if (game.conditionalEffects[attackingPlayer]) {
-                    const effectsToProcess = [...game.conditionalEffects[attackingPlayer]];
-                    game.conditionalEffects[attackingPlayer] = []; // Clear the effects
-                    
-                    effectsToProcess.forEach(effect => {
-                        if (effect.condition === 'attackDealsDamage' && effect.effect === 'addTopCardToMomentum') {
-                            const player = game.players[attackingPlayer];
-                            if (player.deck.length > 0) {
-                                const topCard = player.deck.pop();
-                                player.momentum.push(topCard);
-                                alert(`Conditional effect triggered! ${topCard.name} added to momentum from ${effect.source}.`);
-                            }
-                        }
-                    });
-                }
-            }
-            
-            alert(damageMessage);
-            
-            // End attack sequence
-            setTimeout(() => {
-                endAttackSequence();
-            }, 1000);
-        }
-        
-        function passBlock() {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Block') {
-                alert('No block step active!');
-                return;
-            }
-            
-            if (game.attackSequence.blockAttempted) {
-                alert('Block already attempted!');
-                return;
-            }
-            
-            game.attackSequence.blockAttempted = true;
-            game.attackSequence.blockSuccess = false;
-            
-            alert('Defending player chose not to block.');
-            updateDisplay();
-            
-            // Move to Damage Step
-            setTimeout(() => {
-                startDamageStep();
-            }, 1000);
-        }
-        
-        function endAttackSequence() {
-            game.attackSequence.active = false;
-            game.attackSequence.currentStep = null;
-            game.attackSequence.currentAttack = null;
-            game.attackSequence.attackingPlayer = null;
-            game.attackSequence.defendingPlayer = null;
-            game.attackSequence.enhancePasses = 0;
-            game.attackSequence.currentEnhancePlayer = null;
-            game.attackSequence.blockAttempted = false;
-            game.attackSequence.blockSuccess = false;
-            game.attackSequence.blockCard = null;
-            game.attackSequence.blockZone = null;
-            game.attackSequence.damageDealt = 0;
-            game.attackSequence.damageModifier = 0;
-            game.attackSequence.speedModifier = 0;
-            
-            updateDisplay();
-            alert('Attack sequence ended. Return to Combat Phase.');
-        }
-
-        function commitFoundation(foundationIndex) {
-            if (!game.gameStarted) return;
-            
-            const player = game.players[game.activePlayer];
-            if (foundationIndex >= player.foundations.length) return;
-            
-            const foundation = player.foundations[foundationIndex];
-            foundation.committed = !foundation.committed; // Toggle committed state
-            
-            updateDisplay();
-        }
-
-        function endTurn() {
-            if (!game.gameStarted) return;
-            
-            // Distribute cards from active player's card pool
-            distributeCardPool(game.activePlayer);
-            
-            // Clear defending player's card pool (blocks, etc.) to discard
-            const defendingPlayer = (game.activePlayer + 1) % 2;
-            const defendingPlayerCards = game.players[defendingPlayer].cardPool;
-            if (defendingPlayerCards.length > 0) {
-                game.players[defendingPlayer].discard.push(...defendingPlayerCards);
-                game.players[defendingPlayer].cardPool = [];
-                alert(`Defending player's card pool cleared: ${defendingPlayerCards.length} cards moved to discard pile.`);
-            }
-            
-            // Switch to next player
-            nextTurn();
-        }
-
-        function nextPhase() {
-            if (!game.gameStarted) return;
-            
-            const phases = ['Start', 'Combat', 'End'];
-            const currentIndex = phases.indexOf(game.phase);
-            const nextIndex = (currentIndex + 1) % phases.length;
-            
-            game.phase = phases[nextIndex];
-            if (game.phase === 'Start') {
-                game.step = 'Ready';
-                // Ready all committed foundations
-                readyAllCards();
-                // Draw to hand size
-                drawToHandSize();
-            } else if (game.phase === 'End') {
-                endTurn();
-                return;
-            }
-            
-            updateDisplay();
-        }
-
-        function nextTurn() {
-            if (!game.gameStarted) return;
-            
-            // Clear any active attack sequence when turn ends
-            if (game.attackSequence.active) {
-                game.attackSequence.active = false;
-                game.attackSequence.currentStep = null;
-                game.attackSequence.currentAttack = null;
-                game.attackSequence.attackingPlayer = null;
-                game.attackSequence.defendingPlayer = null;
-                game.attackSequence.enhancePasses = 0;
-                game.attackSequence.currentEnhancePlayer = null;
-                game.attackSequence.blockAttempted = false;
-                game.attackSequence.blockSuccess = false;
-                game.attackSequence.blockCard = null;
-                game.attackSequence.blockZone = null;
-                game.attackSequence.damageDealt = 0;
-                game.attackSequence.damageModifier = 0;
-                game.attackSequence.speedModifier = 0;
-            }
-            
-            game.activePlayer = (game.activePlayer + 1) % 2;
-            game.turn++;
-            game.phase = 'Start';
-            game.step = 'Ready';
-            
-            // First player skips Start Phase on turn 1
-            if (game.turn === 1 && game.activePlayer === 0) {
-                // First player's first turn - skip Start Phase
-                game.phase = 'Combat';
-                game.step = 'Main';
-                alert('First player skips Start Phase on turn 1');
-            } else {
-                // Automatically ready cards and draw to hand size at start of turn
-                readyAllCards();
-                drawToHandSize();
-            }
-            
-            updateDisplay();
-        }
-
-        function resetGame() {
-            game.gameStarted = false;
-            game.turn = 1;
-            game.activePlayer = 0;
-            game.phase = 'Start';
-            game.step = 'Ready';
-            game.mulliganPhase = false;
-            game.currentMulliganPlayer = 0;
-            game.players.forEach(player => {
-                // Keep the character's vitality as health, or default to 20 if no character
-                if (player.character && player.character.length > 0) {
-                    player.health = player.character[0].health;
-                } else {
-                    player.health = 20;
-                }
-                player.deck = [];
-                player.hand = [];
-                player.cardPool = [];
-                player.stage = [];
-                player.discard = [];
-                player.momentum = [];
-                player.removed = [];
-                player.assets = [];
-                player.character = [];
-                player.foundations = [];
-                player.handSize = 7; // Reset hand size
-                player.mulliganUsed = false;
-            });
-            
-            // Hide mulligan buttons
-            document.getElementById('mulligan-btn').style.display = 'none';
-            document.getElementById('keep-hand-btn').style.display = 'none';
-            
-            updateDisplay();
-        }
-
-        function updateDisplay() {
-            // Update game info
-            document.getElementById('turn').textContent = game.turn;
-            document.getElementById('phase').textContent = game.phase;
-            document.getElementById('active-player').textContent = game.activePlayer + 1;
-            document.getElementById('step').textContent = game.step;
-            
-            // Update health displays
-            updateHealthDisplay();
-            
-            // Update attack sequence controls
-            const attackControls = document.querySelector('.attack-sequence-controls');
-            if (game.attackSequence.active) {
-                attackControls.style.display = 'flex';
-                attackControls.style.gap = '10px';
-                
-                const enhanceButton = attackControls.querySelector('button:first-child');
-                const blockButton = attackControls.querySelector('button:last-child');
-                
-                if (game.attackSequence.currentStep === 'Enhance') {
-                    enhanceButton.style.display = 'inline-block';
-                    blockButton.style.display = 'none';
-                    
-                    // Show whose turn it is to enhance
-                    const currentEnhancePlayer = game.attackSequence.currentEnhancePlayer;
-                    enhanceButton.textContent = `Player ${currentEnhancePlayer + 1} - Pass Enhance`;
-                } else if (game.attackSequence.currentStep === 'Block') {
-                    enhanceButton.style.display = 'none';
-                    blockButton.style.display = 'inline-block';
-                    blockButton.textContent = 'Pass Block';
-                } else {
-                    enhanceButton.style.display = 'none';
-                    blockButton.style.display = 'none';
-                }
-            } else {
-                attackControls.style.display = 'none';
-            }
-            
-            // Update player areas
-            game.players.forEach((player, index) => {
-                const playerArea = document.getElementById(`player${index + 1}`);
-                
-                // During attack sequence, highlight the current enhance player
-                // Otherwise, highlight the active player
-                if (game.attackSequence.active && game.attackSequence.currentStep === 'Enhance') {
-                    playerArea.classList.toggle('active', index === game.attackSequence.currentEnhancePlayer);
-                } else {
-                    playerArea.classList.toggle('active', index === game.activePlayer);
-                }
-                
-                // Update zone counts
-                document.getElementById(`p${index + 1}-deck-count`).textContent = player.deck.length;
-                document.getElementById(`p${index + 1}-pool-count`).textContent = player.cardPool.length;
-                document.getElementById(`p${index + 1}-stage-count`).textContent = player.stage.length;
-                document.getElementById(`p${index + 1}-discard-count`).textContent = player.discard.length;
-                document.getElementById(`p${index + 1}-momentum-count`).textContent = player.momentum.length;
-                document.getElementById(`p${index + 1}-removed-count`).textContent = player.removed.length;
-                document.getElementById(`p${index + 1}-assets-count`).textContent = player.assets.length;
-                document.getElementById(`p${index + 1}-character-count`).textContent = player.character.length;
-                document.getElementById(`p${index + 1}-foundations-count`).textContent = player.foundations.length;
-                document.getElementById(`p${index + 1}-rfg-count`).textContent = player.removed.length;
-                
-                // Update zone displays
-                updateZoneDisplay(`p${index + 1}-cardpool`, player.cardPool);
-                updateZoneDisplay(`p${index + 1}-staging`, player.stage);
-                updateZoneDisplay(`p${index + 1}-discard`, player.discard);
-                updateZoneDisplay(`p${index + 1}-momentum`, player.momentum);
-                updateZoneDisplay(`p${index + 1}-removed`, player.removed);
-                updateZoneDisplay(`p${index + 1}-assets`, player.assets);
-                updateZoneDisplay(`p${index + 1}-character`, player.character);
-                updateZoneDisplay(`p${index + 1}-foundations`, player.foundations, true); // Show committed state
-            });
-            
-            // Update hand display
-            const handCards = document.getElementById('hand-cards');
-            const handLabelElement = document.getElementById('hand-label');
-            
-            // Determine which player's hand to show
-            let handToShow = game.activePlayer;
-            let handLabel = `Player ${game.activePlayer + 1}'s Hand`;
-            
-            // During Mulligan Phase, show current mulligan player's hand
-            if (game.mulliganPhase) {
-                handToShow = game.currentMulliganPlayer;
-                handLabel = `Player ${handToShow + 1}'s Hand (Mulligan)`;
-            }
-            // During Block Step, show defending player's hand
-            else if (game.attackSequence.active && game.attackSequence.currentStep === 'Block') {
-                handToShow = game.attackSequence.defendingPlayer;
-                handLabel = `Player ${handToShow + 1}'s Hand (Defending)`;
-            }
-            
-            // Update hand label
-            handLabelElement.textContent = handLabel;
-            
-            if (game.gameStarted && game.players[handToShow].hand.length > 0) {
-                handCards.innerHTML = game.players[handToShow].hand.map((card, index) => {
-                    const attackZone = card.type === 'Attack' && getCardZone(card) ? 
-                        `<div class="attack-zone ${getCardZone(card).toLowerCase()}" title="Attack: ${getCardZone(card)}">A</div>` : '';
-                    const blockShield = getCardBlock(card) > 0 ? 
-                        `<div class="shield-icon ${getCardBlockZone(card).toLowerCase()}" title="Block: ${getCardBlockZone(card)}">${getCardBlock(card)}</div>` : '';
-                    
-                    // During Mulligan Phase, disable all card playing
-                    let clickHandler = '';
-                    let cardClass = "hand-card unblockable"; // Use unblockable styling to show cards are disabled
-                    
-                    // Only allow card playing if not in mulligan phase
-                    if (!game.mulliganPhase) {
-                        clickHandler = `onclick="playCard(${index})"`;
-                        cardClass = "hand-card";
-                        
-                        // During Block Step, show block options for defending player
-                        if (game.attackSequence.active && 
-                            game.attackSequence.currentStep === 'Block' && 
-                            handToShow === game.attackSequence.defendingPlayer) {
-                        
-                        // During Block Step, defending player can only block, not play cards normally
-                        if (getCardBlock(card) > 0) {
-                            const attackCard = game.attackSequence.currentAttack;
-                            const canBlockThis = canBlock(getCardZone(attackCard), getCardBlockZone(card));
-                            
-                            if (canBlockThis) {
-                                clickHandler = `onclick="attemptBlock(${index})"`;
-                                cardClass = "hand-card blockable";
-                            } else {
-                                // Can't block with this card, so no click action
-                                clickHandler = '';
-                                cardClass = "hand-card unblockable";
-                            }
-                        } else {
-                            // No block value, so no click action during Block Step
-                            clickHandler = '';
-                            cardClass = "hand-card unblockable";
-                        }
-                    }
-                    // During Enhance Step, show enhance options for current enhance player
-                    else if (game.attackSequence.active && 
-                             game.attackSequence.currentStep === 'Enhance' && 
-                             handToShow === game.attackSequence.currentEnhancePlayer) {
-                        
-                        if (card.type === 'Action' && card.enhances && card.enhances.length > 0) {
-                            // Action card with enhance ability
-                            clickHandler = `onclick="playActionEnhance(${index})"`;
-                            cardClass = "hand-card enhanceable";
-                        } else if (card.type === 'Foundation' && card.enhances && card.enhances.length > 0) {
-                            // Foundation with enhance ability (handled by existing foundation enhance system)
-                            // Keep normal playCard click handler
-                        }
-                    }
-                    } // Close the if (!game.mulliganPhase) statement
-                    
-                    // Show enhance and response abilities
-                    let abilityText = '';
-                    if (card.enhances && card.enhances.length > 0) {
-                        abilityText += `<div style="font-size: 8px; color: #f39c12;">${card.enhances[0]}</div>`;
-                    }
-                    if (card.responses && card.responses.length > 0) {
-                        abilityText += `<div style="font-size: 8px; color: #e74c3c;">${card.responses[0]}</div>`;
-                    }
-                    
-                    // Add card image if available
-                    const cardImage = `<img src="${getImageUrl(card)}" alt="${card.name}" class="hand-card-image" onerror="this.style.display='none'">`;
-                    
-                    // Add preview click handler (right-click or middle-click)
-                    const previewHandler = `oncontextmenu="showCardPreview(${JSON.stringify(card).replace(/"/g, '&quot;')}); return false;" onmouseup="if(event.button === 1) { showCardPreview(${JSON.stringify(card).replace(/"/g, '&quot;')}); return false; }"`;
-                    
-                    return `<div class="${cardClass}" ${clickHandler} ${previewHandler}>
-                        ${cardImage}
-                    </div>`;
-                }).join('');
-            } else if (game.gameStarted) {
-                handCards.innerHTML = '<div style="color: #666;">Click "Draw Cards" to draw your hand</div>';
-            } else {
-                handCards.innerHTML = '<div style="color: #666;">Click "Start Game" then "Draw Cards" to see your hand</div>';
-            }
-        }
-
-        function updateZoneDisplay(zoneId, cards, showCommitted = false) {
-            const zoneElement = document.getElementById(zoneId);
-            if (zoneElement) {
-                // Special handling for deck zone - show only top card as face-down
-                if (zoneId.includes('deck')) {
-                    const cardCount = cards.length;
-                    if (cardCount > 0) {
-                        // Show only the top card of the deck
-                        zoneElement.innerHTML = `<div class="card face-down">
-                            <div class="card-back"></div>
-                            <div class="card-name">Deck</div>
-                            <div class="card-type">${cardCount} cards</div>
-                        </div>`;
-                    } else {
-                        zoneElement.innerHTML = '';
-                    }
-                    return;
-                }
-                
-                // Special handling for discard zone - show only top card
-                if (zoneId.includes('discard')) {
-                    const cardCount = cards.length;
-                    if (cardCount > 0) {
-                        // Show only the top card of the discard pile
-                        const topCard = cards[cards.length - 1];
-                        const cardImage = `<img src="${getImageUrl(topCard)}" alt="${topCard.name}" class="card-image" onerror="this.style.display='none'">`;
-                        const previewHandler = `oncontextmenu="showCardPreview(${JSON.stringify(topCard).replace(/"/g, '&quot;')}); return false;" onmouseup="if(event.button === 1) { showCardPreview(${JSON.stringify(topCard).replace(/"/g, '&quot;')}); return false; }"`;
-                        zoneElement.innerHTML = `<div class="card" ${previewHandler}>
-                            ${cardImage}
-                            <div class="card-name">${topCard.name}</div>
-                            <div class="card-type">${topCard.type}</div>
-                        </div>`;
-                    } else {
-                        zoneElement.innerHTML = '';
-                    }
-                    return;
-                }
-                
-                // Special handling for momentum zone - show only top card as face-down
-                if (zoneId.includes('momentum')) {
-                    const cardCount = cards.length;
-                    if (cardCount > 0) {
-                        // Show only the top card of the momentum pile
-                        zoneElement.innerHTML = `<div class="card face-down">
-                            <div class="card-back"></div>
-                            <div class="card-name">Momentum</div>
-                            <div class="card-type">${cardCount} cards</div>
-                        </div>`;
-                    } else {
-                        zoneElement.innerHTML = '';
-                    }
-                    return;
-                }
-                
-                // Regular card display for all other zones (including foundations)
-                zoneElement.innerHTML = cards.map((card, index) => {
-                    let cardClass = 'card';
-                    let cardStyle = '';
-                    
-                    if (showCommitted && card.committed) {
-                        cardClass += ' committed';
-                        cardStyle = 'transform: rotate(90deg); opacity: 0.7;';
-                    }
-                    
-                    // Handle foundation clicking - either for committing or enhancing
-                    let clickHandler = '';
-                    if (showCommitted && zoneId.includes('foundations')) {
-                        const playerIndex = zoneId.includes('p1-foundations') ? 0 : 1;
-                        const isCurrentEnhancePlayer = game.attackSequence.active && 
-                                                     game.attackSequence.currentStep === 'Enhance' && 
-                                                     game.attackSequence.currentEnhancePlayer === playerIndex;
-                        
-                        if (isCurrentEnhancePlayer && !card.committed && card.enhances && card.enhances.length > 0) {
-                            // During enhance step, click to use enhance
-                            clickHandler = `onclick="useFoundationEnhance(${playerIndex}, ${index})"`;
-                        } else if (playerIndex === game.activePlayer) {
-                            // Normal gameplay, click to commit/uncommit
-                            clickHandler = `onclick="commitFoundation(${index})"`;
-                        }
-                    }
-                    
-                    // Handle card pool clicking for enhance activation (only attacks and actions)
-                    if (zoneId.includes('cardpool')) {
-                        const playerIndex = zoneId.includes('p1-cardpool') ? 0 : 1;
-                        const isCurrentEnhancePlayer = game.attackSequence.active && 
-                                                     game.attackSequence.currentStep === 'Enhance' && 
-                                                     game.attackSequence.currentEnhancePlayer === playerIndex;
-                        
-                        if (isCurrentEnhancePlayer && card.enhances && card.enhances.length > 0 && 
-                            (card.type === 'Attack' || card.type === 'Action')) {
-                            // During enhance step, click to use enhance from card pool (only attacks and actions)
-                            clickHandler = `onclick="useCardPoolEnhance(${playerIndex}, ${index})"`;
-                        }
-                    }
-                    
-                    // Show enhance abilities on cards that have them
-                    const enhanceText = card.enhances && card.enhances.length > 0 ? 
-                        `<div class="card-enhance">${card.enhances[0]}</div>` : '';
-                    
-                    // Show attack zone indicator for attacks
-                    const attackZone = card.type === 'Attack' && getCardZone(card) ? 
-                        `<div class="attack-zone ${getCardZone(card).toLowerCase()}" title="Attack: ${getCardZone(card)}">A</div>` : '';
-                    
-                    // Show block shield if card has block value
-                    const blockShield = getCardBlock(card) > 0 ? 
-                        `<div class="shield-icon ${getCardBlockZone(card).toLowerCase()}" title="Block: ${getCardBlockZone(card)}">${getCardBlock(card)}</div>` : '';
-                    
-                    // For attack cards, show current damage and speed (including modifications)
-                    let attackStats = '';
-                    if (card.type === 'Attack') {
-                        let currentDamage = getCardDamage(card);
-                        let currentSpeed = getCardSpeed(card);
-                        
-                        // Check if this is the current attack in an attack sequence and apply modifications
-                        if (game.attackSequence.active && 
-                            game.attackSequence.currentAttack && 
-                            game.attackSequence.currentAttack.uniqueId === card.uniqueId) {
-                            // Apply any damage modifications from enhances
-                            if (game.attackSequence.damageModifier) {
-                                currentDamage += game.attackSequence.damageModifier;
-                            }
-                            if (game.attackSequence.speedModifier) {
-                                currentSpeed += game.attackSequence.speedModifier;
-                            }
-                        }
-                        
-                        attackStats = `<div class="card-stats">DMG:${currentDamage} SPD:${currentSpeed}</div>`;
-                    }
-                    
-                    // Add card image if available
-                    const cardImage = `<img src="${getImageUrl(card)}" alt="${card.name}" class="card-image" onerror="this.style.display='none'">`;
-                    
-                    // Add preview click handler (right-click or middle-click)
-                    const previewHandler = `oncontextmenu="showCardPreview(${JSON.stringify(card).replace(/"/g, '&quot;')}); return false;" onmouseup="if(event.button === 1) { showCardPreview(${JSON.stringify(card).replace(/"/g, '&quot;')}); return false; }"`;
-                    
-                    return `<div class="${cardClass}" style="${cardStyle}" ${clickHandler} ${previewHandler}>
-                        ${cardImage}
-                        ${enhanceText}
-                        ${attackZone}
-                        ${blockShield}
-                        ${attackStats}
-                    </div>`;
-                }).join('');
-            }
-        }
-
-        function mulligan() {
-            if (!game.gameStarted || !game.mulliganPhase) {
-                alert('No mulligan phase active!');
-                return;
-            }
-            
-            const currentPlayer = game.players[game.currentMulliganPlayer];
-            
-            if (currentPlayer.mulliganUsed) {
-                alert(`Player ${game.currentMulliganPlayer + 1} has already used their mulligan!`);
-                return;
-            }
-            
-            // Put current hand on bottom of deck
-            currentPlayer.deck.push(...currentPlayer.hand);
-            currentPlayer.hand = [];
-            
-            // Shuffle the deck
-            for (let i = currentPlayer.deck.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [currentPlayer.deck[i], currentPlayer.deck[j]] = [currentPlayer.deck[j], currentPlayer.deck[i]];
-            }
-            
-            // Draw new hand
-            for (let i = 0; i < currentPlayer.handSize && currentPlayer.deck.length > 0; i++) {
-                const card = currentPlayer.deck.pop();
-                currentPlayer.hand.push(card);
-            }
-            
-            currentPlayer.mulliganUsed = true;
-            
-            alert(`Player ${game.currentMulliganPlayer + 1} mulliganed! New hand drawn.`);
-            
-            // Move to next player or end mulligan phase
-            game.currentMulliganPlayer++;
-            
-            if (game.currentMulliganPlayer >= 2) {
-                // Both players have had their mulligan opportunity
-                game.mulliganPhase = false;
-                document.getElementById('mulligan-btn').style.display = 'none';
-                document.getElementById('keep-hand-btn').style.display = 'none';
-                updateDisplay();
-                alert('Mulligan phase complete! Game begins. First player skips Start Phase on their first turn.');
-            } else {
-                // Update buttons for next player
-                document.getElementById('mulligan-btn').textContent = `Player ${game.currentMulliganPlayer + 1} - Mulligan`;
-                document.getElementById('keep-hand-btn').textContent = `Player ${game.currentMulliganPlayer + 1} - Keep Hand`;
-                updateDisplay();
-                alert(`Player ${game.currentMulliganPlayer + 1} may now mulligan or keep their hand.`);
-            }
-        }
-        
-        function keepHand() {
-            if (!game.gameStarted || !game.mulliganPhase) {
-                alert('No mulligan phase active!');
-                return;
-            }
-            
-            const currentPlayer = game.players[game.currentMulliganPlayer];
-            
-            if (currentPlayer.mulliganUsed) {
-                alert(`Player ${game.currentMulliganPlayer + 1} has already made their mulligan decision!`);
-                return;
-            }
-            
-            currentPlayer.mulliganUsed = true;
-            
-            alert(`Player ${game.currentMulliganPlayer + 1} kept their hand.`);
-            
-            // Move to next player or end mulligan phase
-            game.currentMulliganPlayer++;
-            
-            if (game.currentMulliganPlayer >= 2) {
-                // Both players have had their mulligan opportunity
-                game.mulliganPhase = false;
-                document.getElementById('mulligan-btn').style.display = 'none';
-                document.getElementById('keep-hand-btn').style.display = 'none';
-                updateDisplay();
-                alert('Mulligan phase complete! Game begins. First player skips Start Phase on their first turn.');
-            } else {
-                // Update buttons for next player
-                document.getElementById('mulligan-btn').textContent = `Player ${game.currentMulliganPlayer + 1} - Mulligan`;
-                document.getElementById('keep-hand-btn').textContent = `Player ${game.currentMulliganPlayer + 1} - Keep Hand`;
-                updateDisplay();
-                alert(`Player ${game.currentMulliganPlayer + 1} may now mulligan or keep their hand.`);
-            }
-        }
-        
-        function playActionEnhance(cardIndex) {
-            if (!game.attackSequence.active || game.attackSequence.currentStep !== 'Enhance') {
-                alert('No enhance step active!');
-                return;
-            }
-            
-            const currentPlayer = game.attackSequence.currentEnhancePlayer;
-            const player = game.players[currentPlayer];
-            const actionCard = player.hand[cardIndex];
-            
-            if (!actionCard || actionCard.type !== 'Action' || !actionCard.enhances || actionCard.enhances.length === 0) {
-                alert('Invalid action card for enhance!');
-                return;
-            }
-            
-            // Check if player can play the action card (progressive difficulty)
-            const requiredDifficulty = actionCard.difficulty + player.cardPool.length;
-            
-            // Perform check by discarding top card
-            if (player.deck.length === 0) {
-                alert('No cards in deck to check!');
-                return;
-            }
-            
-            const checkCard = player.deck.pop();
-            player.discard.push(checkCard);
-            
-            if (checkCard.check >= requiredDifficulty) {
-                // Check passes - play the action card
-                player.hand.splice(cardIndex, 1);
-                player.cardPool.push(actionCard);
-                
-                // Apply the enhance effect
-                const enhanceAbility = actionCard.enhances[0];
-                const attack = game.attackSequence.currentAttack;
-                
-                if (enhanceAbility.includes('+3 damage')) {
-                    game.attackSequence.damageModifier += 3;
-                    alert(`Player ${currentPlayer + 1} plays ${actionCard.name}!\n${attack.name} gets +3 damage! (Now ${attack.damage + game.attackSequence.damageModifier} damage)`);
-                } else if (enhanceAbility.includes('+2 speed')) {
-                    game.attackSequence.speedModifier += 2;
-                    alert(`Player ${currentPlayer + 1} plays ${actionCard.name}!\n${attack.name} gets +2 speed! (Now Speed ${attack.speed + game.attackSequence.speedModifier})`);
-                } else if (enhanceAbility.includes('+1 block value')) {
-                    // This would need to be implemented if we track block modifications
-                    alert(`Player ${currentPlayer + 1} plays ${actionCard.name}!\n${attack.name} gets +1 block value!`);
-                }
-                
-                // Switch to other player immediately
-                const previousPlayer = game.attackSequence.currentEnhancePlayer;
-                game.attackSequence.currentEnhancePlayer = (game.attackSequence.currentEnhancePlayer + 1) % 2;
-                game.attackSequence.enhancePasses = 0; // Reset passes
-                
-                updateDisplay();
-                alert(`Player ${previousPlayer + 1} used ${actionCard.name}!\nNow Player ${game.attackSequence.currentEnhancePlayer + 1}'s turn to enhance or pass.`);
-            } else {
-                // Check fails - need foundations to commit
-                const shortfall = requiredDifficulty - checkCard.check;
-                const availableFoundations = player.foundations.filter(f => !f.committed);
-                
-                if (availableFoundations.length >= shortfall) {
-                    // Can commit enough foundations
-                    const foundationsToCommit = availableFoundations.slice(0, shortfall);
-                    foundationsToCommit.forEach(f => f.committed = true);
-                    
-                    // Play the action card
-                    player.hand.splice(cardIndex, 1);
-                    player.cardPool.push(actionCard);
-                    
-                    // Apply the enhance effect
-                    const enhanceAbility = actionCard.enhances[0];
-                    const attack = game.attackSequence.currentAttack;
-                    
-                    if (enhanceAbility.includes('+3 damage')) {
-                        game.attackSequence.damageModifier += 3;
-                        alert(`Player ${currentPlayer + 1} plays ${actionCard.name}!\nCheck failed but committed ${shortfall} foundations. ${attack.name} gets +3 damage!`);
-                    } else if (enhanceAbility.includes('+2 speed')) {
-                        game.attackSequence.speedModifier += 2;
-                        alert(`Player ${currentPlayer + 1} plays ${actionCard.name}!\nCheck failed but committed ${shortfall} foundations. ${attack.name} gets +2 speed!`);
-                    }
-                    
-                    // Switch to other player
-                    const previousPlayer = game.attackSequence.currentEnhancePlayer;
-                    game.attackSequence.currentEnhancePlayer = (game.attackSequence.currentEnhancePlayer + 1) % 2;
-                    game.attackSequence.enhancePasses = 0;
-                    
-                    updateDisplay();
-                    alert(`Player ${previousPlayer + 1} used ${actionCard.name}!\nNow Player ${game.attackSequence.currentEnhancePlayer + 1}'s turn to enhance or pass.`);
-                } else {
-                    // Cannot play the action card
-                    alert(`Check failed! ${checkCard.name} (${checkCard.check}) < ${requiredDifficulty}. Need ${shortfall} foundations but only have ${availableFoundations.length} available. ${actionCard.name} cannot be played!`);
-                    updateDisplay();
-                }
-            }
-        }
-        
-        // Health Display Functions
-        function updateHealthDisplay() {
-            // Update health for both players
-            game.players.forEach((player, index) => {
-                const playerNumber = index + 1;
-                const healthNumbers = document.querySelectorAll(`#player${playerNumber} .health-number`);
-                
-                healthNumbers.forEach(healthDiv => {
-                    const healthValue = parseInt(healthDiv.getAttribute('data-health'));
-                    healthDiv.classList.remove('active');
-                    
-                    // Highlight the current health value
-                    if (healthValue === player.health) {
-                        healthDiv.classList.add('active');
-                    }
-                });
-            });
-        }
-        
-        function generateHealthDisplay(maxHealth) {
-            let healthHTML = '';
-            for (let i = maxHealth; i >= 0; i--) {
-                healthHTML += `<div class="health-number" data-health="${i}">${i}</div>`;
-            }
-            return healthHTML;
-        }
-        
-        function updateHealthTracker(playerIndex, maxHealth) {
-            const playerNumber = playerIndex + 1;
-            const healthNumbers = document.querySelector(`#player${playerNumber} .health-numbers`);
-            if (healthNumbers) {
-                healthNumbers.innerHTML = generateHealthDisplay(maxHealth);
-            }
-        }
-
-        // Card Preview Functions
-        function showCardPreview(card) {
-            const overlay = document.getElementById('card-preview-overlay');
-            const image = document.getElementById('card-preview-image');
-            
-            if (card && card.image) {
-                image.src = getImageUrl(card);
-                overlay.classList.add('show');
-            }
-        }
-        
-        function closeCardPreview() {
-            const overlay = document.getElementById('card-preview-overlay');
-            overlay.classList.remove('show');
-        }
-        
-        // Close overlay when clicking outside the image
-        document.addEventListener('click', function(event) {
-            const overlay = document.getElementById('card-preview-overlay');
-            const image = document.getElementById('card-preview-image');
-            
-            if (event.target === overlay && !image.contains(event.target)) {
-                closeCardPreview();
-            }
-        });
-        
-        // Close overlay with Escape key
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeCardPreview();
-            }
-        });
-
-        // Ability System Integration Functions
-        function checkEnhanceAbilities() {
-            if (typeof abilitySystem === 'undefined') {
-                console.log('Ability system not loaded');
-                return;
-            }
-            
-            const currentPlayer = game.currentPlayer;
-            const opportunities = abilitySystem.checkForEnhanceOpportunities(game, currentPlayer);
-            
-            if (opportunities.length > 0) {
-                console.log('Enhance opportunities found:', opportunities);
-                displayAbilities(opportunities);
-                return opportunities;
-            } else {
-                alert('No enhance opportunities available');
-                return [];
-            }
-        }
-        
-        function displayAbilities(opportunities) {
-            const abilityDisplay = document.getElementById('ability-display');
-            const abilityList = document.getElementById('ability-list');
-            
-            abilityDisplay.style.display = 'block';
-            abilityList.innerHTML = '';
-            
-            opportunities.forEach((opportunity, index) => {
-                const card = opportunity.card;
-                const enhances = opportunity.enhances;
-                
-                enhances.forEach((enhance, enhanceIndex) => {
-                    const abilityItem = document.createElement('div');
-                    abilityItem.className = 'ability-item enhance';
-                    abilityItem.onclick = () => executeEnhance(card, enhance, opportunity.location);
-                    
-                    let abilityText = `<strong>${card.name}</strong> (${opportunity.location})<br>`;
-                    
-                    if (enhance.cost) {
-                        abilityText += `<span class="ability-cost">Cost: ${enhance.cost}</span>`;
-                    }
-                    
-                    if (enhance.condition) {
-                        abilityText += `<span class="ability-condition">Condition: ${enhance.condition}</span>`;
-                    }
-                    
-                    abilityText += `<span class="ability-effect">Effect: ${enhance.effect}</span>`;
-                    
-                    abilityItem.innerHTML = abilityText;
-                    abilityList.appendChild(abilityItem);
-                });
-            });
-        }
-        
-        function executeEnhance(card, enhance, location) {
-            if (typeof abilitySystem === 'undefined') {
-                console.log('Ability system not loaded');
-                return;
-            }
-            
-            const currentPlayer = game.currentPlayer;
-            
-            // Check if we can pay the cost
-            if (enhance.cost && !abilitySystem.canPayCost(enhance.cost, game, currentPlayer)) {
-                alert(`Cannot pay the cost: ${enhance.cost}`);
-                return;
-            }
-            
-            // Check if condition is met
-            if (enhance.condition && !abilitySystem.checkCondition(enhance.condition, game, currentPlayer)) {
-                alert(`Condition not met: ${enhance.condition}`);
-                return;
-            }
-            
-            // Execute the effect
-            abilitySystem.executeEnhanceEffect(enhance.effect, game, currentPlayer);
-            
-            // Hide ability display
-            document.getElementById('ability-display').style.display = 'none';
-            
-            // Update display
-            updateDisplay();
-            
-            alert(`Enhance executed: ${enhance.effect}`);
-        }
-        
-        function passAbility() {
-            document.getElementById('ability-display').style.display = 'none';
-            alert('Ability passed');
-        }
-        
-        function checkResponseAbilities(triggerEvent) {
-            if (typeof abilitySystem === 'undefined') {
-                console.log('Ability system not loaded');
-                return;
-            }
-            
-            const responses = abilitySystem.checkForResponseTriggers(game, triggerEvent);
-            
-            if (responses.length > 0) {
-                console.log('Response triggers found:', responses);
-                displayResponseAbilities(responses);
-                return responses;
-            }
-            
-            return [];
-        }
-        
-        function displayResponseAbilities(responses) {
-            const abilityDisplay = document.getElementById('ability-display');
-            const abilityList = document.getElementById('ability-list');
-            
-            abilityDisplay.style.display = 'block';
-            abilityList.innerHTML = '<h4>Response Abilities Available</h4>';
-            
-            responses.forEach((response, index) => {
-                const card = response.card;
-                const responseAbility = response.response;
-                const playerIndex = response.playerIndex;
-                
-                const abilityItem = document.createElement('div');
-                abilityItem.className = 'ability-item response';
-                abilityItem.onclick = () => executeResponse(card, responseAbility, playerIndex);
-                
-                let abilityText = `<strong>${card.name}</strong> (Player ${playerIndex + 1})<br>`;
-                abilityText += `<span class="ability-condition">Trigger: ${responseAbility.trigger}</span>`;
-                abilityText += `<span class="ability-effect">Effect: ${responseAbility.effect}</span>`;
-                
-                abilityItem.innerHTML = abilityText;
-                abilityList.appendChild(abilityItem);
-            });
-        }
-        
-        function executeResponse(card, response, playerIndex) {
-            if (typeof abilitySystem === 'undefined') {
-                console.log('Ability system not loaded');
-                return;
-            }
-            
-            // Execute the response effect
-            abilitySystem.executeEnhanceEffect(response.effect, game, playerIndex);
-            
-            // Hide ability display
-            document.getElementById('ability-display').style.display = 'none';
-            
-            // Update display
-            updateDisplay();
-            
-            alert(`Response executed: ${response.effect}`);
-        }
-
-
-
-        // Initialize
-        function initGame() {
-            // Check if game data is loaded
-            if (typeof GAME_DATA === 'undefined') {
-                console.error('❌ GAME_DATA not loaded! Check if game_startup_with_abilities.js is loading properly.');
-                alert('Game data not loaded! Please refresh the page or check the console for errors.');
-                return;
-            }
-            
-            // Game data is already loaded in GAME_DATA variable
-            console.log('🎮 UVS Game initialized with:', GAME_DATA.character.name);
-            updateDisplay();
-        }
-        
-        // Start the game when page loads
-        initGame();
-    </script>
+  <script type="module" src="src/ui/app.js"></script>
 </body>
 </html>
